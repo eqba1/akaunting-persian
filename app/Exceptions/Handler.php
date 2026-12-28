@@ -48,6 +48,9 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
+        // Service keys typed into module settings (e.g. the SMS API key) never go into the session.
+        'api_key',
+        'merchant_id',
     ];
 
     /**

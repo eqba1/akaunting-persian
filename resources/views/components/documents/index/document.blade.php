@@ -121,7 +121,14 @@
                 @if (!$hideStatus)
                     <x-table.td class="{{ $classStatus }}">
                         @stack('status_td_inside_start')
-                        <x-show.status status="{{ $item->status }}" background-color="bg-{{ $item->status_label }}" text-color="text-text-{{ $item->status_label }}" />
+                        @if ($item->relationLoaded('pending_payment_request') && $item->pending_payment_request)
+                            {{-- A customer declared a cash, cheque or bank-transfer payment that awaits review. --}}
+                            <span class="px-2.5 py-1 text-xs font-medium rounded-xl whitespace-nowrap bg-purple-100 text-purple-700" data-testid="payment-request-badge">
+                                {{ trans('invoice_payments.badges.' . $item->pending_payment_request->option) }}
+                            </span>
+                        @else
+                            <x-show.status status="{{ $item->status }}" background-color="bg-{{ $item->status_label }}" text-color="text-text-{{ $item->status_label }}" />
+                        @endif
                         @stack('status_td_inside_end')
                     </x-table.td>
                 @endif

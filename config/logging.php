@@ -1,7 +1,7 @@
 <?php
 
+use App\Logging\BoundedFileHandler;
 use Monolog\Handler\NullHandler;
-use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
 use Monolog\Processor\PsrLogMessageProcessor;
 
@@ -18,7 +18,7 @@ return [
     |
     */
 
-    'default' => env('LOG_CHANNEL', 'stack'),
+    'default' => env('LOG_CHANNEL', 'bounded'),
 
     /*
     |--------------------------------------------------------------------------
@@ -52,9 +52,20 @@ return [
     */
 
     'channels' => [
+        'bounded' => [
+            'driver' => 'monolog',
+            'handler' => BoundedFileHandler::class,
+            'level' => env('LOG_LEVEL', 'warning'),
+            'with' => [
+                'path' => storage_path('logs/laravel.log'),
+                'maxBytes' => max(1, (int) env('LOG_MAX_FILE_MB', 10)) * 1024 * 1024,
+                'maxFiles' => max(0, (int) env('LOG_MAX_FILES', BoundedFileHandler::MAX_ARCHIVES)),
+            ],
+            'replace_placeholders' => true,
+        ],
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => explode(',', (string) env('LOG_STACK', 'bounded')),
             'ignore_exceptions' => false,
         ],
 

@@ -17,9 +17,9 @@
             <td class="{{ $class->column_value_width }} py-2 ltr:text-right rtl:text-left text-alignment-right text-black-400 text-xs">
                 @if ($class->has_money)
                     @if (!$is_print && $cell_value != 0)
-                        <a href="{!! $class->getDrillDownUrl($date, $id) !!}" class="hover:underline text-black">{{ money($cell_value) }}</a>
+                        <a href="{!! $class->getDrillDownUrl($date, $id) !!}" class="hover:underline text-black">{{ \App\Utilities\DisplayScale::format($cell_value) }}</a>
                     @else
-                        {{ money($cell_value) }}
+                        {{ \App\Utilities\DisplayScale::format($cell_value) }}
                     @endif
                 @else
                     {{ $cell_value }}
@@ -29,7 +29,7 @@
                 @endif
             </td>
         @endforeach
-        <td class="{{ $class->column_name_width }} py-2 ltr:text-right rtl:text-left text-alignment-right text-black-400 text-xs uppercase">{{ $class->has_money ? money($row_total) : $row_total }}</td>
+        <td class="{{ $class->column_name_width }} py-2 ltr:text-right rtl:text-left text-alignment-right text-black-400 text-xs uppercase">{{ $class->has_money ? \App\Utilities\DisplayScale::format($row_total) : $row_total }}</td>
     </tr>
     @endif
 @endif
@@ -71,13 +71,13 @@
 
         @foreach($parent_row_values as $date => $cell_value)
             <td class="{{ $class->column_value_width }} py-2 ltr:text-right rtl:text-left text-alignment-right text-black-400 text-xs">
-                {{ $class->has_money ? money($cell_value) : $cell_value }}
+                {{ $class->has_money ? \App\Utilities\DisplayScale::format($cell_value) : $cell_value }}
                 @if ($pct = $class->getPercentageOfIncome($date, $cell_value))
                     <span class="text-xs text-gray-400 ml-1">({{ $pct }})</span>
                 @endif
             </td>
         @endforeach
-        <td class="{{ $class->column_name_width }} py-2 ltr:text-right rtl:text-left text-alignment-right text-black-400 text-xs uppercase">{{ $class->has_money ? money($row_total) : $row_total }}</td>
+        <td class="{{ $class->column_name_width }} py-2 ltr:text-right rtl:text-left text-alignment-right text-black-400 text-xs uppercase">{{ $class->has_money ? \App\Utilities\DisplayScale::format($row_total) : $row_total }}</td>
     </tr>
     @endif
 
@@ -90,9 +90,9 @@
                 <td class="{{ $class->column_value_width }} py-2 ltr:text-right rtl:text-left text-alignment-right text-black-400 text-xs">
                     @if ($class->has_money)
                         @if (! $is_print && $cell_value != 0)
-                            <a href="{!! $class->getDrillDownUrl($date, $id) !!}" class="hover:underline text-black">{{ money($cell_value) }}</a>
+                            <a href="{!! $class->getDrillDownUrl($date, $id) !!}" class="hover:underline text-black">{{ \App\Utilities\DisplayScale::format($cell_value) }}</a>
                         @else
-                            {{ money($cell_value) }}
+                            {{ \App\Utilities\DisplayScale::format($cell_value) }}
                         @endif
                     @else
                         {{ $cell_value }}
@@ -102,7 +102,7 @@
                     @endif
                 </td>
             @endforeach
-            <td class="{{ $class->column_name_width }} py-2 ltr:text-right rtl:text-left text-alignment-right text-black-400 text-xs uppercase">{{ $class->has_money ? money($row_total) : $row_total }}</td>
+            <td class="{{ $class->column_name_width }} py-2 ltr:text-right rtl:text-left text-alignment-right text-black-400 text-xs uppercase">{{ $class->has_money ? \App\Utilities\DisplayScale::format($row_total) : $row_total }}</td>
         </tr>
     @endif
 

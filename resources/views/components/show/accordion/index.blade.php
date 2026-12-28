@@ -1,4 +1,4 @@
-<div {{ ((! $attributes->has('override')) || ($attributes->has('override') && ! in_array('class', explode(',', $attributes->get('override'))))) ? $attributes->merge(['class' => 'border-b pb-4']) : $attributes }}
+<div {{ ((! $attributes->has('override')) || ($attributes->has('override') && ! in_array('class', explode(',', $attributes->get('override'))))) ? $attributes->merge(['class' => 'as-acc border-b pb-4']) : $attributes }}
     x-data="{ {{ $type }} : {{ ($open) ? "'open'" : "'close'" }} }"
 >
     @if (! empty($head) && $head->isNotEmpty())

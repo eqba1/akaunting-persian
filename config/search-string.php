@@ -537,6 +537,25 @@ return [
         ],
     ],
 
+    App\Models\Common\McpRequest::class => [
+        'columns' => [
+            'id',
+            'status' => [
+                'values' => [
+                    'success' => 'mcp.statuses.success',
+                    'rejected' => 'mcp.statuses.rejected',
+                    'error' => 'mcp.statuses.error',
+                ],
+            ],
+            'reason' => ['searchable' => true],
+            'method' => ['searchable' => true],
+            'tool' => ['searchable' => true],
+            'client_name' => ['searchable' => true],
+            'api_key_id' => ['multiple' => true],
+            'created_at' => ['date' => true],
+        ],
+    ],
+
     App\Models\Setting\Tax::class => [
         'columns' => [
             'id',
@@ -546,6 +565,24 @@ return [
             ],
             'rate',
             'enabled' => ['boolean' => true],
+            'created_at' => ['date' => true],
+            'updated_at' => ['date' => true],
+        ],
+    ],
+
+    App\Models\Sale\PostalLabel::class => [
+        'columns' => [
+            'id',
+            'receiver_name' => ['searchable' => true],
+            'receiver_phone' => ['searchable' => true],
+            'receiver_city' => ['searchable' => true],
+            'receiver_zip_code' => ['searchable' => true],
+            'reference' => ['searchable' => true],
+            'template' => ['multiple' => true],
+            'contact_id' => [
+                'route' => ['customers.index', 'search=enabled:1'],
+                'multiple' => true,
+            ],
             'created_at' => ['date' => true],
             'updated_at' => ['date' => true],
         ],

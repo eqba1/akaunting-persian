@@ -14,9 +14,10 @@ import Global from './../../mixins/global';
 
 import Form from './../../plugins/form';
 import BulkAction from './../../plugins/bulk-action';
-import {getQueryVariable} from './../../plugins/functions';
+import { buildRangeUrl } from './../../plugins/date-range';
 
 import AkauntingWidget from './../../components/AkauntingWidget';
+import AkauntingDateRange from './../../components/AkauntingDateRange';
 
 import {DatePicker, Tooltip} from 'element-ui';
 
@@ -31,7 +32,8 @@ const dashboard = new Vue({
     components: {
         [DatePicker.name]: DatePicker,
         [Tooltip.name]: Tooltip,
-        AkauntingWidget
+        AkauntingWidget,
+        AkauntingDateRange
     },
 
     mixins: [
@@ -50,21 +52,21 @@ const dashboard = new Vue({
                 action: 'create',
                 sort: 0,
             },
-            filter_date: [],
+            // Effective range, presets and calendar labels published by the page.
+            date_range: window.dashboard_date_range || null,
             form: new Form('dashboard'),
             bulk_action: new BulkAction('dashboards')
         };
     },
 
     mounted() {
-        let start_date = getQueryVariable('start_date');
-
-        if (start_date) {
-            let end_date = getQueryVariable('end_date');
-
-            this.filter_date.push(start_date);
-            this.filter_date.push(end_date);
-        }
+        // A page restored from the back/forward cache must show its own range,
+        // not the state it was left in when the next page was requested.
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted && this.$refs.dateRange) {
+                this.$refs.dateRange.reset();
+            }
+        });
 
         this.getWidgets();
 
@@ -215,13 +217,10 @@ const dashboard = new Vue({
             this.widget.sort = 0;
         },
 
-        // Global filter change date column
-        onChangeFilterDate() {
-            if (this.filter_date) {
-                window.location.href = url + '?start_date=' + this.filter_date[0] + '&end_date=' + this.filter_date[1];
-            } else {
-                window.location.href = url;
-            }
+        // The only way the dashboard range changes: one navigation to a URL built by
+        // the date-range contract (null means the default financial year).
+        onApplyDateRange(range) {
+            window.location.assign(buildRangeUrl(this.date_range.url, range));
         },
     }
 });

@@ -33,7 +33,7 @@
 
             @stack('header_suggestion_start')
 
-            <x-suggestions />
+            {{-- App-store suggestions (loaded from Akaunting's servers) are not shown. --}}
 
             @stack('header_suggestion_end')
 

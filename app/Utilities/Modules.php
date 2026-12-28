@@ -8,25 +8,34 @@ use Illuminate\Support\Facades\Cache;
 
 class Modules
 {
+    /**
+     * Payment methods of removed gateways. They only label and validate the transactions that were
+     * recorded with them; nobody can choose them.
+     */
+    public const RETIRED_PAYMENT_METHODS = [
+        'paypal-standard' => 'invoice_payments.retired.paypal',
+        'iranian-payments.zarinpal' => 'invoice_payments.retired.zarinpal',
+    ];
+
     public static function getPaymentMethods($type = null)
     {
-        $cache_admin = static::getPaymentMethodsCacheKey('admin');
-        $cache_customer = static::getPaymentMethodsCacheKey('customer');
-
-        $payment_methods = Cache::get($cache_admin);
-
         $contact = true;
 
         if ($user = user()) {
             $contact = $user->contact;
         }
 
-        if ($contact && ($type != 'all')) {
-            $payment_methods = Cache::get($cache_customer);
-        }
+        // 'all' labels and validates stored records, so it also carries retired methods;
+        // customers and staff choose only from their operational lists.
+        // 'admin' asks for the operational list whoever is signed in (per-invoice payment options).
+        $audience = in_array($type, ['all', 'admin'], true) ? $type : ($contact ? 'customer' : 'admin');
+
+        $cache_key = static::getPaymentMethodsCacheKey($audience);
+
+        $payment_methods = Cache::get($cache_key);
 
         if (!empty($payment_methods)) {
-            return $payment_methods;
+            return PersianLabels::paymentMethods($payment_methods);
         }
 
         $list = [];
@@ -42,7 +51,7 @@ class Modules
                 continue;
             }
 
-            if (($contact && empty($method['customer'])) && ($type != 'all')) {
+            if (($audience == 'customer') && empty($method['customer'])) {
                 continue;
             }
 
@@ -55,19 +64,22 @@ class Modules
             $payment_methods[$method['code']] = $method['name'];
         }
 
-        if ($contact && ($type != 'all')) {
-            Cache::put($cache_customer, $payment_methods, Date::now()->addHour(6));
-        } else {
-            Cache::put($cache_admin, $payment_methods, Date::now()->addHour(6));
+        if ($audience == 'all') {
+            foreach (static::RETIRED_PAYMENT_METHODS as $code => $label) {
+                $payment_methods[$code] ??= trans($label);
+            }
         }
 
-        return ($payment_methods) ? $payment_methods : [];
+        Cache::put($cache_key, $payment_methods, Date::now()->addHour(6));
+
+        return PersianLabels::paymentMethods($payment_methods ?: []);
     }
 
     public static function clearPaymentMethodsCache()
     {
         Cache::forget(static::getPaymentMethodsCacheKey('admin'));
         Cache::forget(static::getPaymentMethodsCacheKey('customer'));
+        Cache::forget(static::getPaymentMethodsCacheKey('all'));
     }
 
     public static function getPaymentMethodsCacheKey($type)

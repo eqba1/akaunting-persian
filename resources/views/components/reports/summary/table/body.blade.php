@@ -6,7 +6,7 @@
         ])
         >
             <h2>{{ $table_name }}</h2>
-            <span>{{ $class->has_money ? money($grand_total) : $grand_total }}</span>
+            <span>{{ $class->has_money ? \App\Utilities\DisplayScale::format($grand_total) : $grand_total }}</span>
     </div>
     @if (!empty($class->row_values[$table_key]))
         <ul

@@ -10,11 +10,13 @@
     ></x-slot>
 
     <x-slot name="content">
+        @if (module_is_enabled('bank-feeds') || module_is_enabled('receipt') || module_is_enabled('ofx') || module_is_enabled('mt940'))
         <div class="pt-6">
+            @if (module_is_enabled('bank-feeds'))
             <div class="relative -m-2 flex items-center space-x-4 rtl:space-x-reverse rounded-xl p-4 focus-within:ring-2 focus-within:ring-gray-500 hover:bg-gray-100">
                 <div>
                     <h2 class="text-base font-semibold text-gray-900">
-                        <a href="{{ module_is_enabled('bank-feeds') ? route('bank-feeds.bank-connections.create') : route('apps.app.show', 'bank-feeds') }}" class="focus:outline-none">
+                        <a href="{{ route('bank-feeds.bank-connections.create') }}" class="focus:outline-none">
                             <span class="absolute inset-0" aria-hidden="true"></span>
                             <span>{{ trans_choice('general.bank_feeds', 2) }}</span>
                             <span aria-hidden="true"> &rarr;</span>
@@ -26,13 +28,15 @@
                     </p>
                 </div>
             </div>
+            @endif
 
             <ul role="list" class="mt-6 grid grid-cols-1 gap-x-8 gap-y-16 border-b border-t border-gray-200 py-6 sm:grid-cols-3">
+                @if (module_is_enabled('receipt'))
                 <li class="flow-root">
                     <div class="relative -m-2 flex items-center space-x-4 rtl:space-x-reverse rounded-xl p-4 focus-within:ring-2 focus-within:ring-gray-500 hover:bg-gray-100">
                         <div>
                             <h3 class="text-sm font-medium text-gray-900">
-                                <a href="{{ module_is_enabled('receipt') ? route('receipt.receipts.create') : route('apps.app.show', 'receipt') }}" class="focus:outline-none">
+                                <a href="{{ route('receipt.receipts.create') }}" class="focus:outline-none">
                                     <span class="absolute inset-0" aria-hidden="true"></span>
                                     <span>{{ trans_choice('general.receipts', 2) }}</span>
                                     <span aria-hidden="true"> &rarr;</span>
@@ -45,12 +49,14 @@
                         </div>
                     </div>
                 </li>
+                @endif
 
+                @if (module_is_enabled('ofx'))
                 <li class="flow-root">
                     <div class="relative -m-2 flex items-center space-x-4 rtl:space-x-reverse rounded-xl p-4 focus-within:ring-2 focus-within:ring-gray-500 hover:bg-gray-100">
                         <div>
                             <h3 class="text-sm font-medium text-gray-900">
-                                <a href="{{ module_is_enabled('ofx') ? route('ofx.ofx.create') : route('apps.app.show', 'ofx') }}" class="focus:outline-none">
+                                <a href="{{ route('ofx.ofx.create') }}" class="focus:outline-none">
                                     <span class="absolute inset-0" aria-hidden="true"></span>
                                     <span>{{ trans_choice('general.ofx', 2) }}</span>
                                     <span aria-hidden="true"> &rarr;</span>
@@ -63,12 +69,14 @@
                         </div>
                     </div>
                 </li>
+                @endif
 
+                @if (module_is_enabled('mt940'))
                 <li class="flow-root">
                     <div class="relative -m-2 flex items-center space-x-4 rtl:space-x-reverse rounded-xl p-4 focus-within:ring-2 focus-within:ring-gray-500 hover:bg-gray-100">
                         <div>
                             <h3 class="text-sm font-medium text-gray-900">
-                                <a href="{{ module_is_enabled('mt940') ? route('mt940.create') : route('apps.app.show', 'mt940') }}" class="focus:outline-none">
+                                <a href="{{ route('mt940.create') }}" class="focus:outline-none">
                                     <span class="absolute inset-0" aria-hidden="true"></span>
                                     <span>{{ trans_choice('general.mt940', 2) }}</span>
                                     <span aria-hidden="true"> &rarr;</span>
@@ -81,8 +89,10 @@
                         </div>
                     </div>
                 </li>
+                @endif
             </ul>
         </div>
+        @endif
 
         <div class="card">
             <x-form id="import" :route="$form_params['route']" :url="$form_params['url']">

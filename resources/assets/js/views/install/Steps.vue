@@ -1,13 +1,13 @@
 <template>
   <div>
-      <nav aria-label="Progress">
+      <nav :aria-label="$text('مراحل', 'Progress')">
           <ol role="list" class="flex mb-10">
               <li class="w-1/3">
                 <span class="ltr:pr-6 rtl:pl-6 flex flex-col">
                   <span
                   :class="[{'bg-purple': active_state > 0}, {'bg-purple': active_state == 0}]"
-                   class="w-full h-1 bg-gray-300 rounded-xl text-transparent">Text</span>
-                  <span :class="[{'font-bold': active_state == 0}, {'font-bold': active_state > 0}]" class="text-sm font-normal mt-2">Language</span>
+                   class="w-full h-1 bg-gray-300 rounded-xl text-transparent">&nbsp;</span>
+                  <span :class="[{'font-bold': active_state == 0}, {'font-bold': active_state > 0}]" class="text-sm font-normal mt-2">{{ $text('زبان', 'Language') }}</span>
                 </span>
               </li>
 
@@ -15,8 +15,8 @@
                   <span class="px-3 flex flex-col">
                     <span
                      :class="[{'bg-purple': active_state > 1}, {'bg-purple': active_state == 1}]"
-                     class="w-full h-1 bg-gray-300 rounded-xl text-transparent">Text</span>
-                  <span :class="[{'font-bold': active_state == 1}, {'font-bold': active_state > 1}]" class="text-sm font-normal mt-2">Database</span>
+                     class="w-full h-1 bg-gray-300 rounded-xl text-transparent">&nbsp;</span>
+                  <span :class="[{'font-bold': active_state == 1}, {'font-bold': active_state > 1}]" class="text-sm font-normal mt-2">{{ $text('پایگاه داده', 'Database') }}</span>
                 </span>
               </li>
 
@@ -24,8 +24,8 @@
                 <span class="px-3 flex flex-col">
                   <span 
                   :class="[{'bg-purple': active_state > 2}, {'bg-purple': active_state == 2}]"
-                  class="w-full h-1 bg-gray-300 rounded-xl text-transparent">Text</span>
-                  <span :class="[{'font-bold': active_state == 2}, {'font-bold': active_state > 2}]" class="text-sm font-normal mt-2">Admin</span>
+                  class="w-full h-1 bg-gray-300 rounded-xl text-transparent">&nbsp;</span>
+                  <span :class="[{'font-bold': active_state == 2}, {'font-bold': active_state > 2}]" class="text-sm font-normal mt-2">{{ $text('مدیر', 'Admin') }}</span>
               </span>
               </li>
           </ol>

@@ -2,6 +2,9 @@
 
 return [
 
+    'api_keys'              => 'API Key|API Keys',
+
+    'uncategorized'                 => 'Uncategorized',
     'dashboards'            => 'Dashboard|Dashboards',
     'items'                 => 'Item|Items',
     'invoices'              => 'Invoice|Invoices',
@@ -94,6 +97,9 @@ return [
     'disabled'              => 'Disabled',
     'disabled_type'         => 'This :type is disabled',
     'yes'                   => 'Yes',
+    'default'                => 'Default',
+    'pay_in_full'            => 'Pay in full',
+    'all_rights_reserved'    => 'All rights reserved.',
     'no'                    => 'No',
     'na'                    => 'N/A',
     'daily'                 => 'Daily',

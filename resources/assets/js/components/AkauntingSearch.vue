@@ -55,6 +55,20 @@
                 @keyup.enter="onInputConfirm"
             />
 
+            <persian-date-picker
+                v-else-if="isJalali"
+                range
+                format="YYYY-MM-DD"
+                :display-format="jalaliDisplayFormat"
+                :convert-numbers="persianDigits"
+                :clearable="false"
+                v-model="jalali_range"
+                :placeholder="dynamicPlaceholder"
+                input-class="w-full h-12 lg:h-auto bg-transparent text-black text-sm border-0 pb-0 focus:outline-none focus:ring-transparent focus:border-purple-100 datepicker"
+                @open="onInputFocus"
+                @change="onJalaliDateSelected">
+            </persian-date-picker>
+
             <flat-picker
                 v-else
                 @on-open="onInputFocus"
@@ -174,6 +188,8 @@
 
 <script>
 import moment from 'moment';
+import momentJalaali from 'moment-jalaali';
+import PersianDatePicker from 'vue-persian-datetime-picker';
 import flatPicker from "vue-flatpickr-component";
 import "flatpickr/dist/flatpickr.css";
 import {getQueryVariable, removeURLParameter} from './../plugins/functions';
@@ -182,7 +198,8 @@ export default {
     name: 'akaunting-search',
 
     components: {
-        flatPicker
+        flatPicker,
+        'persian-date-picker': PersianDatePicker
     },
 
     props: {
@@ -270,6 +287,7 @@ export default {
 
     data() {
         return {
+            jalali_range: [], // model for the Jalali range picker
             filter_list: this.filters, // set filters prop assing it.
             search: '', // search cloumn model
             filtered:[], // Show selected filters
@@ -342,6 +360,49 @@ export default {
 
         onBlur() {
             this.input_focus = false;
+        },
+
+        // The Jalali picker emits ISO dates, so the key that reaches the backend
+        // is identical to the flatpickr path; only the chip text is Jalali.
+        onJalaliDateSelected(value) {
+            let dates = Array.isArray(value) ? value.filter(Boolean) : (value ? [value] : []);
+
+            if (! dates.length) {
+                return;
+            }
+
+            // The picker hands back Date objects, so normalise to ISO before it
+            // reaches the backend -- a raw Date.toString() is not parseable there.
+            let iso = dates.map((d) => momentJalaali(d).format('YYYY-MM-DD'));
+
+            let key = iso.join('-to-');
+            let label = iso.map((d) => this.toJalaliLabel(d)).join(' to ');
+
+            this.filtered[this.filter_index].value = label;
+
+            this.selected_values.push({
+                key: key,
+                value: label,
+            });
+
+            this.$emit('change', this.filtered);
+
+            this.show_date = false;
+            this.search = '';
+            this.jalali_range = [];
+
+            this.filter_index++;
+        },
+
+        // Render an ISO (Gregorian) date as a Jalali label for display only.
+        toJalaliLabel(iso) {
+            let label = momentJalaali(iso, 'YYYY-MM-DD').format(this.jalaliDisplayFormat);
+
+            if (! this.persianDigits) {
+                return label;
+            }
+
+            return label.replace(/[0-9]/g, (d) => '\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'[+d]);
         },
 
         onInputDateSelected(selectedDates, dateStr, instance) {
@@ -1070,7 +1131,11 @@ export default {
 
                             key = filter.value;
 
-                            value =  moment(dates[0]).format(date_format) + ' to ' + moment(dates[1]).format(date_format);
+                            // A filter restored from the URL holds ISO dates; show them
+                            // on the active calendar rather than always Gregorian.
+                            value = this.isJalali
+                                ? dates.map((d) => this.toJalaliLabel(d)).join(' to ')
+                                : moment(dates[0]).format(date_format) + ' to ' + moment(dates[1]).format(date_format);
 
                             this.selected_values.push({
                                 key: key,
@@ -1171,6 +1236,19 @@ export default {
     },
 
     computed: {
+        // Calendar is published by the Blade layout on window.Laravel.
+        isJalali() {
+            return !!(window.Laravel && window.Laravel.calendar === 'jalali');
+        },
+
+        persianDigits() {
+            return !!(window.Laravel && window.Laravel.persianDigits);
+        },
+
+        jalaliDisplayFormat() {
+            return 'jYYYY/jMM/jDD';
+        },
+
         filteredOptions() {
             this.filter_list.sort(function (a, b) {
                 var nameA = a.value.toUpperCase(); // ignore upper and lowercase

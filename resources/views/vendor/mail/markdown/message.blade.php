@@ -21,7 +21,7 @@
     {{-- Footer --}}
     @slot('footer')
         @component('mail::footer')
-            © {{ date('Y') }} {{ setting('company.name', config('mail.from.name', config('app.name'))) }}. All rights reserved.
+            © {{ date('Y') }} {{ setting('company.name', config('mail.from.name', config('app.name'))) }}. {{ trans('general.all_rights_reserved') }}
         @endcomponent
     @endslot
 @endcomponent

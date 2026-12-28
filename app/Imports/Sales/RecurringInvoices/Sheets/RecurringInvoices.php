@@ -50,7 +50,7 @@ class RecurringInvoices extends Import
         $row['type'] = Model::INVOICE_RECURRING_TYPE;
         $row['title'] = $row['title'] ?? Model::INVOICE_RECURRING_TYPE;
         $row['template'] = $row['template'] ?? setting($this->getDocumentSettingKey(Model::INVOICE_RECURRING_TYPE, 'template'), 'default');
-        $row['color'] = $row['color'] ?? setting($this->getDocumentSettingKey(Model::INVOICE_RECURRING_TYPE, 'color'), '#55588b');
+        $row['color'] = $row['color'] ?? setting($this->getDocumentSettingKey(Model::INVOICE_RECURRING_TYPE, 'color'), '#047b54');
         $row['contact_country'] = !empty($country) ? $country : null;
 
         return $row;

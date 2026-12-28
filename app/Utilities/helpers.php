@@ -7,6 +7,7 @@ use App\Traits\Sources;
 use App\Traits\Modules;
 use App\Traits\SearchString;
 use App\Utilities\Date;
+use App\Utilities\Jalali;
 use App\Utilities\Widgets;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -51,7 +52,72 @@ if (! function_exists('company_date')) {
      */
     function company_date($date): string
     {
-        return Date::parse($date)->format(company_date_format());
+        $date = Date::parse($date);
+
+        if (use_jalali()) {
+            return Jalali::format($date, company_date_format(), use_persian_digits());
+        }
+
+        return $date->format(company_date_format());
+    }
+}
+
+if (! function_exists('use_jalali')) {
+    /**
+     * Whether the Jalali (Persian) calendar is in use.
+     */
+    function use_jalali(): bool
+    {
+        return Jalali::isActive();
+    }
+}
+
+if (! function_exists('use_persian_digits')) {
+    /**
+     * Whether numbers should be rendered with Persian digits.
+     */
+    function use_persian_digits(): bool
+    {
+        if (! use_jalali()) {
+            return false;
+        }
+
+        return (bool) setting('localisation.persian_digits', true);
+    }
+}
+
+if (! function_exists('jalali_date')) {
+    /**
+     * Format the given date using the Jalali calendar.
+     */
+    function jalali_date($date, ?string $format = null): string
+    {
+        return Jalali::format(Date::parse($date), $format ?? company_date_format(), use_persian_digits());
+    }
+}
+
+if (! function_exists('company_date_input')) {
+    /**
+     * Value for a plain date input: 1405/07/04 under Jalali, 2026-09-26 otherwise.
+     * Accepts Gregorian or Jalali input and always uses Latin digits.
+     */
+    function company_date_input($date, bool $with_time = false): string
+    {
+        if (empty($date)) {
+            return '';
+        }
+
+        $date = $date instanceof DateTimeInterface ? Date::instance($date) : Jalali::toDate((string) $date);
+
+        if ($date === null) {
+            return '';
+        }
+
+        if (use_jalali()) {
+            return Jalali::format($date, $with_time ? 'Y/m/d H:i' : 'Y/m/d');
+        }
+
+        return $date->format($with_time ? 'Y-m-d H:i' : 'Y-m-d');
     }
 }
 

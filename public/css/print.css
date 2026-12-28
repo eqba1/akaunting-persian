@@ -2,7 +2,7 @@
 
 /*--General Start--*/
 .print-content {
-    color: #3c3f72;
+    color: #082f21;
 }
 
 table {
@@ -547,7 +547,7 @@ html[dir="rtl"] .rtl\:text-right {
 }
 
 .bg-default {
-    background-color: #3c3f72;
+    background-color: #082f21;
 }
 
 .radius-circle {
@@ -967,7 +967,7 @@ html[dir="rtl"] .print-alignment {
 }
 
 .print-heading {
-    color: #55588b;
+    color: #047b54;
     font-weight: bold;
     font-size: 1.25rem;
     line-height: 1.75rem;

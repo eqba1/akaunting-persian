@@ -1,0 +1,29 @@
+{
+    "alias": "cheques",
+    "icon": "receipt_long",
+    "version": "1.0.0",
+    "active": 1,
+    "providers": [
+        "Modules\\Cheques\\Providers\\Event",
+        "Modules\\Cheques\\Providers\\Main"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": [],
+    "reports": [],
+    "widgets": [
+        "Modules\\Cheques\\Widgets\\UpcomingCheques"
+    ],
+    "settings": [
+        {
+            "type": "text",
+            "name": "reminder_days",
+            "title": "cheques::general.settings.reminder_days",
+            "attributes": {
+                "required": "required"
+            },
+            "rules": "required|integer|min:0"
+        }
+    ],
+    "extra-modules": {}
+}

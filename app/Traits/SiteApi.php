@@ -15,6 +15,10 @@ trait SiteApi
 
     protected static function siteApiRequest($method, $path, $extra_data = [])
     {
+        if (! config('marketplace.remote_api', false)) {
+            return null;
+        }
+
         $client = new Client(['verify' => false, 'base_uri' => static::$base_uri]);
 
         $headers['headers'] = [

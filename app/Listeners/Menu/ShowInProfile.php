@@ -28,6 +28,9 @@ class ShowInProfile
             $menu->route('portal.profile.edit', $title, [user()->id], 10, ['icon' => 'badge']);
         }
 
+        $title = trim(trans('two_factor.menu'));
+        $menu->route(user()->isCustomer() ? 'portal.two-factor.show' : 'two-factor.show', $title, [], 15, ['icon' => 'phonelink_lock']);
+
         $title = trim(trans_choice('general.users', 2));
         if ($this->canAccessMenuItem($title, 'read-auth-users')) {
             $menu->route('users.index', $title, [], 20, ['icon' => 'people']);

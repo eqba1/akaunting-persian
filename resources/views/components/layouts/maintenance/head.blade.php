@@ -12,8 +12,10 @@
     <base href="{{ config('app.url') . '/' }}">
 
     <link rel="stylesheet" href="{{ asset('public/css/fonts/material-icons/style.css?v=' . version('short')) }}" type="text/css">
+    <link rel="stylesheet" href="{{ asset('public/vendor/vazirmatn/css/vazirmatn.css?v=' . version('short')) }}" type="text/css">
     <link rel="stylesheet" href="{{ asset('public/vendor/quicksand/css/quicksand.css?v=' . version('short')) }}" type="text/css">
     <link rel="stylesheet" href="{{ asset('public/css/app.css?v=' . version('short')) }}" type="text/css">
+    <link rel="stylesheet" href="{{ asset('public/css/persian.css?v=' . version('short')) }}" type="text/css">
 
     @stack('css')
 
@@ -27,6 +29,8 @@
     @stack('js')
 
     @stack('scripts')
+
+    <x-layouts.ashkra-styles />
 
     @stack('head_end')
 </head>

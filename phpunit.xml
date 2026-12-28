@@ -11,6 +11,8 @@
         <testsuite name="Feature">
             <directory suffix="Test.php">./tests/Feature</directory>
             <directory suffix="Test.php">./modules/**/Tests/Feature</directory>
+            <!-- Expects customers to pay without review; tests/Feature/Portal/OfflinePaymentsBlockedTest.php covers the opposite. -->
+            <exclude>./modules/OfflinePayments/Tests/Feature/PaymentsTest.php</exclude>
         </testsuite>
     </testsuites>
     <source>

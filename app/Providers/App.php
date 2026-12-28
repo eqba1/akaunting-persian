@@ -26,6 +26,11 @@ class App extends Provider
         }
 
         Sanctum::ignoreMigrations();
+
+        // Browser end-to-end tooling lives in tests/Support/E2E and only exists in the isolated e2e stack
+        if ($this->app->environment('e2e') && class_exists(\Tests\Support\E2E\ServiceProvider::class)) {
+            $this->app->register(\Tests\Support\E2E\ServiceProvider::class);
+        }
     }
 
     /**

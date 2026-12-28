@@ -73,7 +73,10 @@ return [
     | browser language.
     |
     */
-    'auto'          => true,
+    // Persian is the interface language of this fork, so the browser's
+    // Accept-Language is not used to pick one. It also avoids a case in the
+    // language package where a request without that header blanks the locale.
+    'auto'          => env('LANGUAGE_AUTO_DETECT', false),
 
     /*
     |--------------------------------------------------------------------------
@@ -145,6 +148,7 @@ return [
         'en-US',
         'es-ES',
         'es-MX',
+        'fa-IR',
         'fr-FR',
         'hi-IN',
         'id-ID',

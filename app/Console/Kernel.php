@@ -31,6 +31,12 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('reminder:invoice')->dailyAt($schedule_time);
         $schedule->command('reminder:bill')->dailyAt($schedule_time);
+        if (class_exists(\Modules\SmsNotifications\Console\ManagerDue::class)) {
+            $schedule->command('sms-notifications:manager-due')
+                ->timezone(\Modules\SmsNotifications\Services\DueCalendar::TZ)
+                ->dailyAt(\Modules\SmsNotifications\Services\DueCalendar::SEND_AT)
+                ->withoutOverlapping(60);
+        }
         $schedule->command('recurring:check')->dailyAt($schedule_time)->runInBackground();
         $schedule->command('storage-temp:clear')->dailyAt('17:00');
         $schedule->command('model:prune')->dailyAt('17:00');

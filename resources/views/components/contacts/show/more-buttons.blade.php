@@ -16,6 +16,20 @@
             @endcan
         @endif
 
+        @if ($contact->type === \App\Models\Common\Contact::CUSTOMER_TYPE && \App\Utilities\PostalLabels::enabled())
+            @can('read-sales-postal-labels')
+                <x-dropdown.link href="{{ route('customers.postal-label', $contact->id) }}" id="show-more-actions-postal-label-{{ $contact->type }}">
+                    {{ trans('postal_labels.download') }}
+                </x-dropdown.link>
+            @endcan
+
+            @can('create-sales-postal-labels')
+                <x-dropdown.link href="{{ route('postal-labels.create', ['contact_ids' => [$contact->id]]) }}" id="show-more-actions-new-postal-label-{{ $contact->type }}">
+                    {{ trans('general.title.new', ['type' => trans_choice('postal_labels.postal_labels', 1)]) }}
+                </x-dropdown.link>
+            @endcan
+        @endif
+
         <x-dropdown.divider />
 
         @stack('delete_button_start')

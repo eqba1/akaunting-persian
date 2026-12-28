@@ -1,12 +1,18 @@
 @props(['companies'])
 
+@php $ashkra = \App\Utilities\Ashkra::active(); @endphp
+
 <x-loading.menu />
 
 <div class="container flex items-center py-3 mb-4 border-b-2 xl:hidden">
     <span class="material-icons text-black js-hamburger-menu">menu</span>
 
     <div class="flex items-center m-auto">
-        <img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="w-8 m-auto" alt="Akaunting" />
+        @if ($ashkra)
+            <span class="as-brand-mark"><img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="as-brand-logo" alt="Akaunting" /></span>
+        @else
+            <img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="w-8 m-auto" alt="Akaunting" />
+        @endif
         <span class="ltr:ml-2 rtl:mr-2">{{ Str::limit(setting('company.name'), 22) }}</span>
     </div>
 </div>
@@ -24,7 +30,7 @@
     x-ref="realMenu"
     class="w-70 h-screen flex hidden fixed top-0 js-menu z-20 xl:z-10 transition-all ltr:-left-80 rtl:-right-80 xl:ltr:left-0 xl:rtl:right-0"
 >
-    <div class="w-14 py-7 px-1 bg-lilac-900 z-10 menu-scroll overflow-y-auto overflow-x-hidden">
+    <div class="as-topbar w-14 py-7 px-1 bg-lilac-900 z-10 menu-scroll overflow-y-auto overflow-x-hidden">
         <div 
             data-tooltip-target="tooltip-profile"
             data-tooltip-placement="{{ language()->direction() === 'rtl' ? 'left' : 'right' }}"
@@ -77,18 +83,17 @@
                 </button>
             </x-tooltip>
 
-            <x-tooltip id="tooltip-support" placement="{{ language()->direction() === 'rtl' ? 'left' : 'right' }}" message="{{ trans('general.help') }}">
-                <x-link href="{{ url(trans('header.support_link')) }}" target="_blank" class="flex items-center justify-center w-8 h-8 mb-2.5 cursor-pointer js-menu-toggles" override="class">
-                    <span class="material-icons-outlined text-purple text-2xl pointer-events-none">support</span>
-                </x-link>
-            </x-tooltip>
+            {{-- The help icon linked to Akaunting's own support site; not shown. --}}
         </div>
 
         <livewire:menu.favorites />
     </div>
 
     <nav class="menu-list js-main-menu" id="sidenav-main">
-        <div class="relative mb-5 cursor-pointer">
+        <div class="as-brand relative mb-5 cursor-pointer">
+            @if ($ashkra)
+                <a class="as-brand-mark" href="{{ route('portal.dashboard') }}" aria-label="{{ setting('company.name') }}"><img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="as-brand-logo" alt="Akaunting" /><strong>{{ Str::limit(setting('company.name'), 16) }}</strong></a>
+            @endif
             <button type="button" class="flex items-center" data-dropdown-toggle="dropdown-menu-company">
                 <div class="w-8 h-8 flex items-center justify-center">
                     <img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="w-6 h-6" alt="Akaunting" />

@@ -326,6 +326,10 @@ class InvoicesTest extends FeatureTestCase
 
         $invoice = $this->dispatch(new CreateDocument($this->getRequest()));
 
+        // A draft is sent only after its payment options are decided.
+        $invoice->payment_options = [];
+        $invoice->save();
+
         for ($i = 0; $i < $limit_per_minute; $i++) {
             $this->loginAs()
                 ->post(route('modals.invoices.emails.store', $invoice->id), $this->getEmailRequest($invoice));

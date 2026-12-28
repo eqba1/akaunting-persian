@@ -58,6 +58,14 @@ class Overrider
         if (! session('locale')) {
             $locale = user()->locale ?? setting('default.locale');
 
+            // Guest pages (login, password reset) run without a company scope, so
+            // the company setting resolves to false there. Fall back to the
+            // configured application locale instead of blanking it, which would
+            // leave the interface untranslated.
+            if (empty($locale)) {
+                $locale = config('app.locale');
+            }
+
             app()->setLocale($locale);
         }
 

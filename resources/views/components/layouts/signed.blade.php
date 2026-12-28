@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html dir="{{ language()->direction() }}" lang="{{ app()->getLocale() }}">
+<html dir="{{ language()->direction() }}" lang="{{ app()->getLocale() }}" @class(['ashkra-ui' => \App\Utilities\Ashkra::active(), 'as-page-signed'])>
     <x-layouts.signed.head>
         <x-slot name="title">
             {!! !empty($title->attributes->has('title')) ? $title->attributes->get('title') : $title !!}

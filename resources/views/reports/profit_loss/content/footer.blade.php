@@ -9,9 +9,9 @@
                 @foreach($class->net_profit as $profit)
                 <td class="{{ $class->column_value_width }} ltr:text-right rtl:text-left font-medium text-xs print-alignment {{ $profit < 0 ? 'text-red-500' : 'text-black-400' }}">
                     @if ($profit < 0)
-                        ({{ money(abs($profit)) }})
+                        ({{ \App\Utilities\DisplayScale::format(abs($profit)) }})
                     @else
-                        <x-money :amount="$profit" />
+                        {{ \App\Utilities\DisplayScale::format($profit) }}
                     @endif
                 </td>
                 @endforeach
@@ -19,9 +19,9 @@
                 @php $np_total = array_sum($class->net_profit); @endphp
                 <td class="{{ $class->column_name_width }} ltr:text-right rtl:text-left font-medium text-xs print-alignment {{ $np_total < 0 ? 'text-red-500' : 'text-black-400' }}">
                     @if ($np_total < 0)
-                        ({{ money(abs($np_total)) }})
+                        ({{ \App\Utilities\DisplayScale::format(abs($np_total)) }})
                     @else
-                        <x-money :amount="$np_total" />
+                        {{ \App\Utilities\DisplayScale::format($np_total) }}
                     @endif
                 </td>
             </tr>

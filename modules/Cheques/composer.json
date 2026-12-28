@@ -1,0 +1,12 @@
+{
+    "name": "akaunting/module-cheques",
+    "description": "Cheque (treasury) management for Akaunting",
+    "require": {},
+    "replace": {
+        "guzzlehttp/guzzle": "*",
+        "guzzlehttp/psr7": "*",
+        "laravel/framework": "*",
+        "omnipay/common": "*",
+        "symfony/http-foundation": "*"
+    }
+}

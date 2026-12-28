@@ -10,6 +10,7 @@ use App\Jobs\Common\UpdateDashboard;
 use App\Models\Common\Dashboard;
 use App\Models\Common\Widget;
 use App\Traits\DateTime;
+use App\Utilities\DateRange;
 use App\Traits\Users;
 use App\Utilities\Widgets;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -50,6 +51,15 @@ class Dashboards extends Controller
      */
     public function show($dashboard_id = null)
     {
+        [$range_state, $range_start, $range_end] = DateRange::fromRequest(request());
+
+        // A range is applied whole or not at all; never let a broken one reach the widgets.
+        if ($range_state === DateRange::STATE_INVALID) {
+            flash(trans('date_range.invalid'))->warning()->important();
+
+            return redirect()->to(request()->url());
+        }
+
         $dashboard_id = $dashboard_id ?? session('dashboard_id');
 
         try {
@@ -76,12 +86,18 @@ class Dashboards extends Controller
 
         $date_picker_shortcuts = $this->getDatePickerShortcuts();
 
-        if (! request()->has('start_date')) {
-            request()->merge(['start_date' => $date_picker_shortcuts[trans('general.date_range.this_year')]['start']]);
-            request()->merge(['end_date' => $date_picker_shortcuts[trans('general.date_range.this_year')]['end']]);
-        }
+        $financial_year = $date_picker_shortcuts[trans('general.date_range.this_year')];
 
-        return view('common.dashboards.show', compact('dashboard', 'widgets', 'user_dashboards', 'date_picker_shortcuts'));
+        $date_range = [
+            'start' => $range_start ?? $financial_year['start'],
+            'end' => $range_end ?? $financial_year['end'],
+            'is_default' => $range_state === DateRange::STATE_DEFAULT,
+        ];
+
+        // Widgets read the effective range from the request.
+        request()->merge(['start_date' => $date_range['start'], 'end_date' => $date_range['end']]);
+
+        return view('common.dashboards.show', compact('dashboard', 'widgets', 'user_dashboards', 'date_picker_shortcuts', 'date_range'));
     }
 
     /**

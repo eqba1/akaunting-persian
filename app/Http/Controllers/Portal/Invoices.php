@@ -9,7 +9,7 @@ use App\Traits\Currencies;
 use App\Traits\DateTime;
 use App\Traits\Documents;
 use App\Traits\Uploads;
-use App\Utilities\Modules;
+use App\Utilities\InvoicePaymentOptions;
 use Illuminate\Support\Facades\URL;
 
 class Invoices extends Controller
@@ -58,7 +58,13 @@ class Invoices extends Controller
             'children',
         ]);
 
-        $payment_methods = Modules::getPaymentMethods();
+        // The portal keeps its own page: it honours the invoice's payment options, but cash, cheque and
+        // bank transfer are declared on the invoice link, where they go through review.
+        $payment_methods = array_filter(
+            InvoicePaymentOptions::methodsFor($invoice),
+            fn ($code) => ! InvoicePaymentOptions::isManual($code),
+            ARRAY_FILTER_USE_KEY
+        );
 
         event(new \App\Events\Document\DocumentViewed($invoice));
 
@@ -137,17 +143,10 @@ class Invoices extends Controller
             return redirect()->route('login');
         }
 
-        $payment_actions = [];
+        // Only the options the admin allowed on this invoice (every method for older invoices).
+        $payment_methods = InvoicePaymentOptions::methodsFor($invoice);
 
-        $payment_methods = Modules::getPaymentMethods();
-
-        foreach ($payment_methods as $payment_method_key => $payment_method_value) {
-            $codes = explode('.', $payment_method_key);
-
-            if (!isset($payment_actions[$codes[0]])) {
-                $payment_actions[$codes[0]] = URL::signedRoute('signed.' . $codes[0] . '.invoices.show', [$invoice->id]);
-            }
-        }
+        $payment_actions = $this->signedPaymentActions($invoice, $payment_methods);
 
         $text_document_transaction = 'documents.transaction';
 
@@ -168,17 +167,10 @@ class Invoices extends Controller
             return redirect()->route('login');
         }
 
-        $payment_actions = [];
+        // Only the options the admin allowed on this invoice (every method for older invoices).
+        $payment_methods = InvoicePaymentOptions::methodsFor($invoice);
 
-        $payment_methods = Modules::getPaymentMethods();
-
-        foreach ($payment_methods as $payment_method_key => $payment_method_value) {
-            $codes = explode('.', $payment_method_key);
-
-            if (!isset($payment_actions[$codes[0]])) {
-                $payment_actions[$codes[0]] = URL::signedRoute('signed.' . $codes[0] . '.invoices.show', [$invoice->id]);
-            }
-        }
+        $payment_actions = $this->signedPaymentActions($invoice, $payment_methods);
 
         $print_action = URL::signedRoute('signed.invoices.print', [$invoice->id]);
         $pdf_action = URL::signedRoute('signed.invoices.pdf', [$invoice->id]);
@@ -199,5 +191,54 @@ class Invoices extends Controller
         }
 
         return view('portal.invoices.signed', compact('invoice', 'payment_methods', 'payment_actions', 'print_action', 'pdf_action', 'text_document_transaction'));
+    }
+
+    /**
+     * The customer cancels an unpaid invoice from the invoice link (after confirming on the page).
+     * Named outside the CRUD methods guarded by permissions: guests reach it through the signed link.
+     */
+    public function cancelByCustomer(Document $invoice)
+    {
+        if (! app(\App\Utilities\PaymentRequests::class)->customerMayCancel($invoice)) {
+            flash(trans('customer_invoice.signed.cancel_refused'))->error()->important();
+
+            return redirect(URL::signedRoute('signed.invoices.show', [$invoice->id]));
+        }
+
+        event(new \App\Events\Document\DocumentCancelled($invoice));
+
+        $this->dispatch(new \App\Jobs\Document\CreateDocumentHistory(
+            $invoice->fresh(),
+            0,
+            trans('customer_invoice.signed.cancelled_history', ['name' => $invoice->contact_name])
+        ));
+
+        flash(trans('customer_invoice.signed.cancelled'))->success()->important();
+
+        return redirect(URL::signedRoute('signed.invoices.show', [$invoice->id]));
+    }
+
+    /**
+     * Signed URLs the customer page loads each payment card from. Cash, cheque and bank transfer
+     * are declared for review (App\Http\Controllers\Portal\InvoicePaymentRequests) instead of the
+     * offline module's confirm, which would record a payment on the customer's word.
+     */
+    protected function signedPaymentActions(Document $invoice, array $payment_methods): array
+    {
+        $payment_actions = [];
+
+        foreach (array_keys($payment_methods) as $payment_method_key) {
+            $codes = explode('.', $payment_method_key);
+
+            if (isset($payment_actions[$codes[0]])) {
+                continue;
+            }
+
+            $payment_actions[$codes[0]] = InvoicePaymentOptions::isManual($payment_method_key)
+                ? URL::signedRoute('signed.invoices.payment-requests.show', [$invoice->id])
+                : URL::signedRoute('signed.' . $codes[0] . '.invoices.show', [$invoice->id]);
+        }
+
+        return $payment_actions;
     }
 }

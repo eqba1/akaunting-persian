@@ -13,7 +13,9 @@ return [
             'zoom' => [
                 'enabled' => false,
             ],
-            'fontFamily' => '"Quicksand", sans-serif',
+            // Vazirmatn first so Persian axis labels use the interface face
+            // rather than falling back inside the chart SVG.
+            'fontFamily' => 'Vazirmatn, "Quicksand", sans-serif',
             'foreColor' => '#595959',
         ],
 

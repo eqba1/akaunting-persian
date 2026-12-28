@@ -41,7 +41,21 @@
             </div>
 
             <div>
+                    <persian-date-picker
+                    v-if="isJalali"
+                    class="w-36 cursor-pointer recurring-invoice-data"
+                    v-model="started_at"
+                    format="YYYY-MM-DD"
+                    :display-format="jalaliDisplayFormat"
+                    :convert-numbers="persianDigits"
+                    :min="todayIso"
+                    :clearable="false"
+                    input-class="w-36 text-sm px-2 py-1.5 rounded-lg border border-light-gray text-black bg-white focus:outline-none focus:ring-transparent focus:border-purple"
+                    @change="change">
+                    </persian-date-picker>
+
                     <el-date-picker
+                    v-else
                     class="w-36 cursor-pointer recurring-invoice-data"
                     v-model="started_at"
                     @input="change"
@@ -109,6 +123,18 @@
             </div>
 
             <div class="flex flex-col">
+                    <persian-date-picker
+                    v-if="isJalali && limit == 'on'"
+                    class="w-36 ltr:ml-2 rtl:mr-2 cursor-pointer recurring-invoice-data"
+                    v-model="limitDate"
+                    format="YYYY-MM-DD"
+                    :display-format="jalaliDisplayFormat"
+                    :convert-numbers="persianDigits"
+                    :clearable="false"
+                    input-class="w-36 text-sm px-2 py-1.5 rounded-lg border border-light-gray text-black bg-white focus:outline-none focus:ring-transparent focus:border-purple"
+                    @change="change">
+                    </persian-date-picker>
+
                     <el-date-picker
                     class="w-36 ltr:ml-2 rtl:mr-2 cursor-pointer recurring-invoice-data"
                     v-model="limitDate"
@@ -116,7 +142,7 @@
                     align="right"
                     :format="formatDate"
                     value-format="yyyy-MM-dd"
-                    v-if="limit == 'on'"
+                    v-if="! isJalali && limit == 'on'"
                     @input="change"
                 >
                 </el-date-picker>
@@ -336,6 +362,30 @@ export default {
         setTimeout(function() {
             this.change();
         }.bind(this), 800);
+    },
+
+    computed: {
+        // Calendar is published by the Blade layout on window.Laravel.
+        isJalali() {
+            return !!(window.Laravel && window.Laravel.calendar === 'jalali');
+        },
+
+        persianDigits() {
+            return !!(window.Laravel && window.Laravel.persianDigits);
+        },
+
+        jalaliDisplayFormat() {
+            return 'jYYYY/jMM/jDD';
+        },
+
+        // Mirrors the Gregorian picker's "no past dates" rule.
+        todayIso() {
+            let now = new Date();
+            let month = String(now.getMonth() + 1).padStart(2, '0');
+            let day = String(now.getDate()).padStart(2, '0');
+
+            return `${now.getFullYear()}-${month}-${day}`;
+        },
     },
 
     methods: {

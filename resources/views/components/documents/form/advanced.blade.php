@@ -2,7 +2,7 @@
     <x-slot name="head">
         <x-form.accordion.head
             title="{{ trans_choice($textSectionAdvancedTitle, 1) }}"
-            description="{{ trans($textSectionAdvancedDescription, ['type' => $type]) }}"
+            description="{{ trans($textSectionAdvancedDescription, ['type' => \App\Utilities\Ashkra::documentName($type)]) }}"
         />
     </x-slot>
 

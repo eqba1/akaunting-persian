@@ -26,6 +26,8 @@ class IdentifyCompany
     {
         $this->request = $request;
 
+        $this->rejectCompanyMismatchOnApiKey($request);
+
         $company_id = $this->getCompanyId();
 
         if (empty($company_id)) {
@@ -63,5 +65,30 @@ class IdentifyCompany
         }
 
         return $next($this->request);
+    }
+
+    /**
+     * Refuse a request whose API key belongs to a different company.
+     *
+     * An API key is bound to one company. When the request also names a company
+     * explicitly, a mismatch is rejected outright rather than quietly served
+     * from the key's own company -- otherwise a client could believe it had
+     * written to a company it never touched.
+     */
+    protected function rejectCompanyMismatchOnApiKey($request): void
+    {
+        $key_company_id = $request->attributes->get(AuthenticateWithApiKey::COMPANY_ATTRIBUTE);
+
+        if (empty($key_company_id)) {
+            return;
+        }
+
+        $requested = (int) ($request->query('company_id') ?: $request->header('X-Company'));
+
+        if ($requested === 0 || $requested === (int) $key_company_id) {
+            return;
+        }
+
+        abort(403, 'API key is not valid for this company.');
     }
 }

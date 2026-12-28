@@ -35,7 +35,8 @@ class ExpensesByCategory extends Widget
         $chart = $this->getDonutChart(trans_choice('general.expenses', 2), '100%', 300, 6);
 
         $chart->options['legend']['width'] = 160;
-        $chart->options['legend']['position'] = 'right';
+        // A donut has no axis to reverse, so only the legend mirrors.
+        $chart->options['legend']['position'] = language()->direction() === 'rtl' ? 'left' : 'right';
 
         $this->data = [
             'chart' => $chart,

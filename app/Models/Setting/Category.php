@@ -27,6 +27,11 @@ class Category extends Model
     public const ITEM_TYPE = 'item';
     public const OTHER_TYPE = 'other';
 
+    public function getNameAttribute($value)
+    {
+        return \App\Utilities\PersianLabels::seeded($value, ['demo.categories.deposit', 'demo.categories.sales']);
+    }
+
     protected $table = 'categories';
 
     protected $appends = ['display_name', 'color_hex_code', 'title'];

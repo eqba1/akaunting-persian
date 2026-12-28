@@ -12,6 +12,8 @@ return [
     ],
 
     'currencies' => [
+        'irr'               => 'Iranian Rial',
+        'irt'               => 'Iranian Toman',
         'usd'               => 'US Dollar',
     ],
 

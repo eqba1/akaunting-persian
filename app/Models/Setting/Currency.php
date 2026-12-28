@@ -52,6 +52,11 @@ class Currency extends Model
      */
     public $sortable = ['name', 'code', 'rate', 'enabled'];
 
+    public function getNameAttribute($value)
+    {
+        return \App\Utilities\PersianLabels::currency($value, (string) $this->code);
+    }
+
     public function accounts()
     {
         return $this->hasMany('App\Models\Banking\Account', 'currency_code', 'code');

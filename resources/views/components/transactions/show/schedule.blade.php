@@ -14,7 +14,7 @@
     <x-slot name="body">
         <div class="flex my-3 space-x-2 rtl:space-x-reverse">
             @if ($next = $transaction->recurring->getNextRecurring())
-                {{ trans('recurring.next_date', ['date' => $next->format(company_date_format())]) }}
+                {{ trans('recurring.next_date', ['date' => company_date($next)]) }}
                 <br>
                 @if ($transaction->recurring->limit_by == 'count')
                     @if ($transaction->recurring->limit_count == 0)

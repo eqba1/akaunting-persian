@@ -94,5 +94,16 @@ _ide_helper_models.php
 .phpunit.result.cache
 modules/*
 !modules/.gitkeep
+# Modules developed in this repository (not installed from the marketplace or composer)
+!modules/BankTransfer/
+!modules/SmsNotifications/
+!modules/InvoiceNumbers/
 .laravelstatsrc
 .DS_Store
+!modules/Cheques
+
+# Local AI-tool config (contains personal MCP access tokens)
+.codex/
+
+# Written into the upload package only
+/deploy/release.txt

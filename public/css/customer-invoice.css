@@ -1,0 +1,336 @@
+/*
+ | Customer invoice page: portal, signed link and admin preview.
+ |
+ | Loaded only on those pages (pushed by x-documents.customer.invoice), after app.css and
+ | persian.css. Written by hand because the compiled Tailwind build does not contain several
+ | of the utilities needed here (sticky, print, focus-visible) and a full asset rebuild is not
+ | required for this scope. Physical left/right are avoided so RTL and LTR both work.
+ */
+
+.ci-page {
+    --ci-purple: #047b54;
+    --ci-purple-dark: #036344;
+    --ci-purple-soft: #eff7f3;
+    --ci-green: #047b54;
+    --ci-border: #e5e7eb;
+    --ci-muted: #5b6270;
+    display: grid;
+    gap: 1rem;
+    margin: 1.25rem 0 2.5rem;
+    min-width: 0;
+}
+
+.ci-page * {
+    min-width: 0;
+}
+
+@media (min-width: 1024px) {
+    .ci-page {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: start;
+        gap: 1.5rem;
+    }
+
+    .ci-aside {
+        grid-column: 1;
+        position: sticky;
+        top: 1rem;
+        display: grid;
+        gap: 1rem;
+    }
+
+    .ci-details {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 1023.98px) {
+    .ci-aside {
+        display: grid;
+        gap: 1rem;
+    }
+}
+
+.ci-summary,
+.ci-payment,
+.ci-details {
+    background: #fff;
+    border: 1px solid var(--ci-border);
+    border-radius: 1rem;
+}
+
+.ci-summary,
+.ci-payment {
+    padding: 1rem;
+}
+
+@media (min-width: 640px) {
+    .ci-summary,
+    .ci-payment {
+        padding: 1.5rem;
+    }
+}
+
+.ci-summary__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.ci-eyebrow {
+    width: 100%;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--ci-muted);
+}
+
+.ci-number {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.ci-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ci-status--paid { color: #14532d; background: #dcfce7; }
+.ci-status--partial { color: #78350f; background: #fef3c7; }
+.ci-status--sent,
+.ci-status--viewed { color: #1e3a8a; background: #dbeafe; }
+.ci-status--overdue { color: #7f1d1d; background: #fee2e2; }
+.ci-status--cancelled,
+.ci-status--draft { color: #374151; background: #f3f4f6; }
+
+.ci-parties {
+    margin: 0.5rem 0 1rem;
+    font-size: 0.875rem;
+    color: var(--ci-muted);
+    overflow-wrap: anywhere;
+}
+
+.ci-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    margin: 0;
+}
+
+.ci-figure dt {
+    font-size: 0.75rem;
+    color: var(--ci-muted);
+}
+
+.ci-figure dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ci-figure--due {
+    grid-column: 1 / -1;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    background: var(--ci-purple-soft);
+}
+
+.ci-figure--due dd {
+    font-size: 1.75rem;
+    line-height: 1.35;
+    color: var(--ci-purple-dark);
+}
+
+.ci-overdue-text {
+    color: #7f1d1d;
+}
+
+.ci-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--ci-green);
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.ci-cta:hover {
+    filter: brightness(0.92);
+}
+
+.ci-note {
+    margin: 1rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.6rem;
+    font-size: 0.9rem;
+}
+
+.ci-note--success { color: #14532d; background: #dcfce7; }
+.ci-note--muted { color: #374151; background: #f3f4f6; }
+
+.ci-section-title {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.ci-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.ci-tab {
+    flex: 1 1 9rem;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--ci-border);
+    border-radius: 0.75rem;
+    background: #fff;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.ci-tab--active {
+    border-color: var(--ci-purple);
+    box-shadow: inset 0 0 0 1px var(--ci-purple);
+    background: var(--ci-purple-soft);
+    color: var(--ci-purple-dark);
+    font-weight: 600;
+}
+
+.ci-details__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 1rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.ci-details__summary::-webkit-details-marker {
+    display: none;
+}
+
+.ci-details__summary::after {
+    content: "expand_more";
+    font-family: "Material Icons";
+    font-size: 1.5rem;
+    font-weight: normal;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.ci-details[open] > .ci-details__summary::after {
+    transform: rotate(180deg);
+}
+
+.ci-details__hint {
+    margin-inline-start: auto;
+    font-size: 0.8rem;
+    font-weight: normal;
+    color: var(--ci-muted);
+}
+
+.ci-details__body {
+    padding: 0 1rem 1rem;
+}
+
+.ci-payments-list {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+}
+
+.ci-payments-list li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--ci-border);
+    overflow-wrap: anywhere;
+}
+
+/* Wide item tables scroll inside their own box, never the page. */
+.ci-document-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.ci-document-scroll > .shadow-2xl {
+    box-shadow: none;
+}
+
+.ci-page :focus-visible,
+[data-page-title-second] a:focus-visible {
+    outline: 3px solid var(--ci-purple);
+    outline-offset: 2px;
+}
+
+/* Long invoice titles must wrap instead of pushing the page sideways. */
+#header h1 {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 639.98px) {
+    #header h1 {
+        font-size: 1.35rem;
+    }
+
+    [data-page-title-second] {
+        gap: 0.5rem;
+    }
+
+    [data-page-title-second] > a {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media print {
+    .ci-no-print,
+    #header [data-page-title-second],
+    .ci-details__summary::after {
+        display: none !important;
+    }
+
+    .ci-page {
+        display: block;
+        margin: 0;
+    }
+
+    .ci-summary,
+    .ci-details {
+        border: 0;
+        padding: 0;
+    }
+
+    .ci-aside {
+        position: static;
+    }
+
+    .ci-document-scroll {
+        overflow: visible;
+    }
+}

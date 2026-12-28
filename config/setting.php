@@ -100,7 +100,14 @@ return [
     |
     */
     'fallback' => [
+        'api' => [
+            // Email + password reach every company the user belongs to, so an
+            // install using company-scoped API keys can switch this off.
+            'basic_auth'                => env('SETTING_FALLBACK_API_BASIC_AUTH', true),
+        ],
         'localisation' => [
+            'calendar'                  => env('SETTING_FALLBACK_LOCALISATION_CALENDAR', 'jalali'),
+            'persian_digits'            => env('SETTING_FALLBACK_LOCALISATION_PERSIAN_DIGITS', true),
             'financial_start'           => env('SETTING_FALLBACK_LOCALISATION_FINANCIAL_START', '01-01'),
             'financial_denote'          => env('SETTING_FALLBACK_LOCALISATION_FINANCIAL_DENOTE', 'begins'),
             'timezone'                  => env('SETTING_FALLBACK_LOCALISATION_TIMEZONE', 'Europe/London'),
@@ -123,7 +130,7 @@ return [
             'hide_amount'               => env('SETTING_FALLBACK_INVOICE_HIDE_AMOUNT', false),
             'payment_terms'             => env('SETTING_FALLBACK_INVOICE_PAYMENT_TERMS', '0'),
             'template'                  => env('SETTING_FALLBACK_INVOICE_TEMPLATE', 'default'),
-            'color'                     => env('SETTING_FALLBACK_INVOICE_COLOR', 'purple-500'),
+            'color'                     => env('SETTING_FALLBACK_INVOICE_COLOR', '#047b54'),
             'logo_size_width'           => env('SETTING_FALLBACK_INVOICE_LOGO_SIZE_WIDTH', 128),
             'logo_size_height'          => env('SETTING_FALLBACK_INVOICE_LOGO_SIZE_HEIGHT', 128),
             'item_search_char_limit'    => env('SETTING_FALLBACK_INVOICE_ITEM_SEARCH_CHAR_LIMIT', 3),
@@ -142,7 +149,7 @@ return [
             'quantity_name'             => env('SETTING_FALLBACK_BILL_QUANTITY_NAME', 'settings.invoice.quantity'),
             'payment_terms'             => env('SETTING_FALLBACK_BILL_PAYMENT_TERMS', '0'),
             'template'                  => env('SETTING_FALLBACK_BILL_TEMPLATE', 'default'),
-            'color'                     => env('SETTING_FALLBACK_BILL_COLOR', 'purple-500'),
+            'color'                     => env('SETTING_FALLBACK_BILL_COLOR', '#047b54'),
             'item_search_char_limit'    => env('SETTING_FALLBACK_BILL_ITEM_SEARCH_CHAR_LIMIT', 3),
         ],
         'bill-recurring' => [
@@ -151,7 +158,7 @@ return [
             'number_next'               => env('SETTING_FALLBACK_BILL_RECURRING_NUMBER_NEXT', '1'),
         ],
         'default' => [
-            'currency'                  => env('SETTING_FALLBACK_DEFAULT_CURRENCY', 'USD'),
+            'currency'                  => env('SETTING_FALLBACK_DEFAULT_CURRENCY', 'IRT'),
             'locale'                    => env('SETTING_FALLBACK_DEFAULT_LOCALE', 'en-GB'),
             'list_limit'                => env('SETTING_FALLBACK_DEFAULT_LIST_LIMIT', '25'),
             'payment_method'            => env('SETTING_FALLBACK_DEFAULT_PAYMENT_METHOD', 'offline-payments.cash.1'),
@@ -168,6 +175,12 @@ return [
             'send_bill_reminder'        => env('SETTING_FALLBACK_SCHEDULE_SEND_BILL_REMINDER', '0'),
             'bill_days'                 => env('SETTING_FALLBACK_SCHEDULE_BILL_DAYS', '10,5,3,1'),
             'time'                      => env('SETTING_FALLBACK_SCHEDULE_TIME', '09:00'),
+        ],
+        'postal_label' => [
+            // No 'enabled' fallback: while unset, postal labels follow company.business_type (on for online shops).
+            'template'                  => env('SETTING_FALLBACK_POSTAL_LABEL_TEMPLATE', 'post'),
+            'show_fragile'              => env('SETTING_FALLBACK_POSTAL_LABEL_SHOW_FRAGILE', '1'),
+            'show_logo'                 => env('SETTING_FALLBACK_POSTAL_LABEL_SHOW_LOGO', '1'),
         ],
         'category' => [
             'type' => [

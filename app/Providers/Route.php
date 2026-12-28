@@ -126,6 +126,8 @@ class Route extends Provider
 
         $this->mapApiRoutes();
 
+        $this->mapMcpRoutes();
+
         $this->mapCommonRoutes();
 
         $this->mapGuestRoutes();
@@ -172,6 +174,19 @@ class Route extends Provider
             ->middleware(config('api.middleware'))
             ->namespace($this->namespace . '\Api')
             ->group(base_path('routes/api.php'));
+    }
+
+    /**
+     * Define the Model Context Protocol endpoint (POST /mcp).
+     *
+     * @return void
+     */
+    protected function mapMcpRoutes()
+    {
+        Facade::prefix('mcp')
+            ->middleware('mcp')
+            ->namespace($this->namespace)
+            ->group(base_path('routes/mcp.php'));
     }
 
     /**
@@ -314,6 +329,13 @@ class Route extends Provider
                 Limit::perHour(10)->by($request->ip()), // 10 per hour per IP
                 Limit::perDay(50)->by($request->ip()), // 50 per day per IP
             ];
+        });
+
+        RateLimiter::for('mcp', function (Request $request) {
+            // Per key, so one busy AI client cannot starve the others.
+            $key = $request->attributes->get('api_key');
+
+            return Limit::perMinute((int) config('mcp.throttle', 60))->by('mcp:' . ($key?->id ?: $request->ip()));
         });
 
         RateLimiter::for('import', function (Request $request) {

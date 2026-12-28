@@ -36,6 +36,13 @@ trait Companies
 
     public function getCompanyIdFromApi($request): ?int
     {
+        // Priority 0: API key — a key belongs to exactly one company, and that
+        // company wins over anything the request asks for. IdentifyCompany
+        // rejects a request that asks for a different one.
+        if ($company_id = $request->attributes->get(\App\Http\Middleware\AuthenticateWithApiKey::COMPANY_ATTRIBUTE)) {
+            return (int) $company_id;
+        }
+
         // Priority 0: OAuth token — when the request carries a Bearer token, the token's company_id is the authoritative source.
         // This ensures an OAuth client can only access the company the token was issued for, regardless of URL or headers.
         if (config('oauth.enabled', false) && $request->bearerToken()) {
@@ -64,6 +71,11 @@ trait Companies
 
     public function getCompanyIdFromMcp($request): ?int
     {
+        // Priority 0: API key — the key's company, exactly as on the REST API.
+        if ($company_id = $request->attributes->get(\App\Http\Middleware\AuthenticateWithApiKey::COMPANY_ATTRIBUTE)) {
+            return (int) $company_id;
+        }
+
         // Priority 0: OAuth Token (must be first since it doesn't rely on session or route)
         $company_id = $this->getCompanyIdFromToken($request);
 

@@ -44,21 +44,21 @@
                   >{{n}}</span>
                 </transition-group>
               </div>
-              <div class="text-lg overflow-hidden" v-else key="2">Full Name</div>
+              <div class="text-lg overflow-hidden" v-else key="2">{{ $text('نام و نام خانوادگی', 'Full Name') }}</div>
             </transition>
           </label>
           <div class="flex flex-wrap shrink-0 text-lg p-2 cursor-pointer" ref="cardDate">
             <label :for="fields.cardMonth" class="card-item__dateItem">
               <transition name="slide-fade-up">
                 <span v-if="labels.cardMonth" :key="labels.cardMonth">{{labels.cardMonth}}</span>
-                <span v-else key="2">MM</span>
+                <span v-else key="2">{{ $text('ماه', 'MM') }}</span>
               </transition>
             </label>
             /
             <label for="cardYear" class="card-item__dateItem">
               <transition name="slide-fade-up">
                 <span v-if="labels.cardYear" :key="labels.cardYear">{{String(labels.cardYear).slice(2,4)}}</span>
-                <span v-else key="2">YY</span>
+                <span v-else key="2">{{ $text('سال', 'YY') }}</span>
               </transition>
             </label>
           </div>

@@ -3,7 +3,8 @@ const defaultTheme = require('tailwindcss/defaultTheme')
 const fontFamily = defaultTheme.fontFamily;
 
 fontFamily['sans'] = [
-  'Quicksand', // <-- Quicksand is default sans font now
+  'Vazirmatn', // <-- Vazirmatn is the primary font (Persian + Latin)
+  'Quicksand', // <-- Latin fallback
   'system-ui',
   // <-- Can provide more font fallbacks here
 ];

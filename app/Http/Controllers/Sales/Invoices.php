@@ -69,8 +69,23 @@ class Invoices extends Controller
             'transactions',
             'totals',
             'histories',
+            'pending_payment_request',
             'media',
         ])->collect(['document_number' => 'desc']);
+
+        // Card-to-card declarations live in their own module: show them with the same "awaiting approval" badge.
+        if (module_is_enabled('bank-transfer')) {
+            $cards = \Modules\BankTransfer\Models\Submission::where('status', 'pending')
+                ->whereIn('document_id', $invoices->pluck('id'))
+                ->pluck('document_id')
+                ->flip();
+
+            foreach ($invoices as $item) {
+                if (! $item->pending_payment_request && isset($cards[$item->id])) {
+                    $item->setRelation('pending_payment_request', new \App\Models\Document\PaymentRequest(['option' => 'receipt']));
+                }
+            }
+        }
 
         $total_invoices = Document::invoice()->count();
 
@@ -281,6 +296,12 @@ class Invoices extends Controller
      */
     public function markSent(Document $invoice)
     {
+        if (\App\Utilities\InvoicePaymentOptions::sendBlocked($invoice)) {
+            flash(trans('invoice_payments.admin.send_blocked'))->error()->important();
+
+            return redirect()->back();
+        }
+
         event(new \App\Events\Document\DocumentMarkedSent($invoice));
 
         $message = trans('documents.messages.marked_sent', ['type' => trans_choice('general.invoices', 1)]);

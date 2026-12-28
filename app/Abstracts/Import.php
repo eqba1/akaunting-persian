@@ -7,6 +7,7 @@ use App\Events\Import\RowPreparing;
 use App\Traits\Import as ImportHelper;
 use App\Traits\Sources;
 use App\Utilities\Date;
+use App\Utilities\Jalali;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -75,11 +76,29 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
             }
 
             try {
-                $row[$date_field] = is_numeric($row[$date_field]) 
-                                    ? Date::parse(ExcelDate::excelToDateTimeObject($row[$date_field]))
-                                            ->format('Y-m-d H:i:s')
-                                    : Date::parseWithFallbackLocales($row[$date_field], null, [$this->preferredLocale()])
+                if (is_numeric($row[$date_field])) {
+                    $row[$date_field] = Date::parse(ExcelDate::excelToDateTimeObject($row[$date_field]))
                                             ->format('Y-m-d H:i:s');
+
+                    continue;
+                }
+
+                // A spreadsheet prepared on the Jalali calendar carries Jalali
+                // dates. Convert those here so the rest of the import — and the
+                // database — only ever sees Gregorian. Gregorian input is passed
+                // through untouched, so both spreadsheets keep importing.
+                if (Jalali::isActive()) {
+                    $jalali = Jalali::toGregorian((string) $row[$date_field], 'Y-m-d H:i:s');
+
+                    if ($jalali !== null) {
+                        $row[$date_field] = $jalali;
+
+                        continue;
+                    }
+                }
+
+                $row[$date_field] = Date::parseWithFallbackLocales($row[$date_field], null, [$this->preferredLocale()])
+                                        ->format('Y-m-d H:i:s');
             } catch (InvalidFormatException | \Exception $e) {
                 Log::info($e->getMessage());
             }

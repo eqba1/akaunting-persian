@@ -50,6 +50,9 @@ const app = new Vue({
             // for invoices
             redirectForm: new Form('redirect-form'),
             method_show_html: '',
+            // The method the customer picked on a tab, and the id of the latest request for a payment card.
+            payment_method_chosen: null,
+            payment_method_request: 0,
             formData: {
                 cardName: '',
                 cardNumber: '',
@@ -115,10 +118,19 @@ const app = new Vue({
         },
 
         // for invoices
-        onChangePaymentMethod(payment_method) {
+        onChangePaymentMethod(payment_method, chosen = false) {
             if (! payment_method) {
                 return;
             }
+
+            // The hidden method select re-emits its default after mounting; it must not replace a tab the customer chose.
+            if (chosen) {
+                this.payment_method_chosen = payment_method;
+            } else if (this.payment_method_chosen && this.payment_method_chosen !== payment_method) {
+                return;
+            }
+
+            const request_id = ++this.payment_method_request;
 
             let method = payment_method.split('.');
 
@@ -136,6 +148,11 @@ const app = new Vue({
                 }
             })
             .then(response => {
+                // A response for an earlier choice must not overwrite the current card.
+                if (request_id !== this.payment_method_request) {
+                    return;
+                }
+
                 this.method_show_html = '';
 
                 if (response.data.redirect) {
@@ -196,7 +213,11 @@ const app = new Vue({
                 }
             })
             .catch(error => {
-                this.method_show_html = error.message;
+                if (request_id !== this.payment_method_request) {
+                    return;
+                }
+
+                this.showPaymentMethodError(error);
             });
         },
 
@@ -220,14 +241,40 @@ const app = new Vue({
             .catch(error => {
                 this.redirectForm.loading = false;
 
-                this.method_show_html = error.message;
+                this.showPaymentMethodError(error);
             });
         },
 
-        onChangePaymentMethodSigned(payment_method) {
+        // Renders a request failure as text. The message used to be assigned as a component
+        // name, which threw InvalidCharacterError and left the customer with no feedback.
+        showPaymentMethodError(error) {
+            let message = (error && error.response && error.response.data && typeof error.response.data.message === 'string' && error.response.data.message)
+                || (error && error.message)
+                || '';
+
+            this.method_show_html = Vue.component('payment-method-error', function (resolve) {
+                resolve({
+                    template: '<div role="alert" class="text-sm text-red-700 py-2">{{ message }}</div>',
+                    data: function () {
+                        return { message: message };
+                    },
+                });
+            });
+        },
+
+        onChangePaymentMethodSigned(payment_method, chosen = false) {
             if (! payment_method) {
                 return;
             }
+
+            // The hidden method select re-emits its default after mounting; it must not replace a tab the customer chose.
+            if (chosen) {
+                this.payment_method_chosen = payment_method;
+            } else if (this.payment_method_chosen && this.payment_method_chosen !== payment_method) {
+                return;
+            }
+
+            const request_id = ++this.payment_method_request;
 
             this.form.payment_action = payment_method;
 
@@ -247,6 +294,11 @@ const app = new Vue({
                 }
             })
             .then(response => {
+                // A response for an earlier choice must not overwrite the current card.
+                if (request_id !== this.payment_method_request) {
+                    return;
+                }
+
                 this.method_show_html = '';
 
                 if (response.data.redirect) {
@@ -307,7 +359,11 @@ const app = new Vue({
                 }
             })
             .catch(error => {
-                this.method_show_html = error.message;
+                if (request_id !== this.payment_method_request) {
+                    return;
+                }
+
+                this.showPaymentMethodError(error);
             });
         },
     },

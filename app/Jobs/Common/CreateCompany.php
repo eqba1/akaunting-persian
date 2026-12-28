@@ -129,7 +129,9 @@ class CreateCompany extends Job implements HasOwner, HasSource, ShouldCreate
     {
         $currency_code = $this->request->get('currency');
 
-        if ($currency_code == 'USD') {
+        // The company seeder already created the default currency, so there is
+        // nothing to add when the company uses that same one.
+        if ($currency_code == config('money.defaults.currency', 'USD')) {
             return;
         }
 
@@ -157,6 +159,8 @@ class CreateCompany extends Job implements HasOwner, HasSource, ShouldCreate
                 report($e);
             }
         }
+
+        \App\Utilities\Toman::syncRates((int) $this->model->id, (string) $currency_code);
 
         $account = Account::where('company_id', $this->model->id)->first();
 

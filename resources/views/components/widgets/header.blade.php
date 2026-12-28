@@ -1,7 +1,15 @@
-@canany(['update-common-widgets', 'delete-common-widgets'])
-<div class="pb-2 my-4 lg:my-0{{ !empty($header_class) ? ' ' . $header_class : '' }}">
+@php
+    $ashkra = \App\Utilities\Ashkra::active();
+    $ashkra_icon = [
+        'AccountBalance' => 'wallet', 'CashFlow' => 'chart-no-axes-column', 'Receivables' => 'arrow-down-left',
+        'Payables' => 'arrow-up-right', 'ExpensesByCategory' => 'chart-pie', 'Currencies' => 'banknote',
+    ][class_basename($class)] ?? 'chart-column';
+@endphp
+@if ($ashkra || user()->canAny(['update-common-widgets', 'delete-common-widgets']))
+<div class="as-widget-head pb-2 my-4 lg:my-0{{ !empty($header_class) ? ' ' . $header_class : '' }}">
     <div class="flex justify-between font-medium mb-2">
         <h2 class="text-black" title="{{ $class->model->name }}">
+            @if ($ashkra)<span class="as-tile as-{{ $ashkra_icon === 'arrow-up-right' ? 'warn' : 'good' }}">{{ \App\Utilities\Ashkra::icon($ashkra_icon) }}</span>@endif
             {{ $class->model->name }}
         </h2>
 
@@ -26,6 +34,7 @@
                 @endif
             @endif
 
+            @canany(['update-common-widgets', 'delete-common-widgets'])
             <x-dropdown id="show-more-actions-widget-{{ $class->model->id }}">
                 <x-slot name="trigger" class="flex" override="class">
                     <span class="w-8 h-8 flex items-center justify-center px-2 py-2 hover:bg-gray-100 rounded-xl text-purple text-sm font-medium leading-6">
@@ -54,6 +63,7 @@
                 <x-delete-link :model="$class->model" route="widgets.destroy" />
                 @endcan
             </x-dropdown>
+            @endcanany
         </div>
     </div>
 
@@ -61,4 +71,4 @@
         {{ $class->getDescription() }}
     </span>
 </div>
-@endcanany
+@endif

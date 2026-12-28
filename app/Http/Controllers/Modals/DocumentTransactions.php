@@ -134,6 +134,10 @@ class DocumentTransactions extends Controller
             ],
         ];
 
+        if (! config('marketplace.enabled', false)) {
+            unset($buttons['payment']);
+        }
+
         $method = 'POST';
 
         $route = ['modals.documents.document.transactions.store', $document->id];
@@ -241,6 +245,10 @@ class DocumentTransactions extends Controller
                 'class' => 'disabled:bg-green-100'
             ],
         ];
+
+        if (! config('marketplace.enabled', false)) {
+            unset($buttons['payment']);
+        }
 
         $method = 'PATCH';
 

@@ -109,13 +109,13 @@
                     <x-slot name="second">
                         @if ($item->recurring->status == 'ended')
                             @if ($last = $item->recurring->transactions->last()?->paid_at)
-                                {{ $last->format(company_date_format()) }}
+                                {{ company_date($last) }}
                             @else
                                 <x-empty-data />
                             @endif
                         @else
                             @if ($last = $item->recurring->getLastRecurring())
-                                {{ $last->format(company_date_format()) }}
+                                {{ company_date($last) }}
                             @endif
                         @endif
                     </x-slot>

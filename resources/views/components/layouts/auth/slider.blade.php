@@ -1,4 +1,16 @@
 @stack('slider_start')
+@if (\App\Utilities\Ashkra::active())
+<aside class="as-auth-side">
+    <div class="as-brand-mark"><img src="{{ asset('public/img/akaunting-logo-white.svg') }}" class="as-brand-logo" alt="Akaunting" /><strong>Akaunting</strong></div>
+    <h2>حساب و کتاب کسب‌وکار، روشن و مرتب</h2>
+    <ul>
+        <li>{{ \App\Utilities\Ashkra::icon('receipt-text', 20) }} {{ trans('auth.information.invoice') }}</li>
+        <li>{{ \App\Utilities\Ashkra::icon('chart-pie', 20) }} {{ trans('auth.information.reports') }}</li>
+        <li>{{ \App\Utilities\Ashkra::icon('wallet', 20) }} {{ trans('auth.information.expense') }}</li>
+        <li>{{ \App\Utilities\Ashkra::icon('calendar-clock', 20) }} تقویم سررسیدها و یادآور پیامکی</li>
+    </ul>
+</aside>
+@else
 <div class="hidden lg:block md:w-6/12 h-full flex-col h-fit">
     <div class="swiper bg-cover bg-bottom bg-no-repeat h-screen py-24">
         <div class="swiper-container h-full -mt-12">
@@ -48,4 +60,5 @@
         </div>
     </div>
 </div>
+@endif
 @stack('slider_end')

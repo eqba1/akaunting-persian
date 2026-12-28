@@ -14,7 +14,7 @@
                 </span>
             </div> -->
 
-            <money :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="model" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
+            <money dir="ltr" style="direction:ltr; unicode-bidi:isolate" :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="model" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
         </div>
 
         <div class="text-red text-sm mt-1 block" v-if="error" v-html="error"></div>
@@ -34,10 +34,10 @@
                 </span>
             </div>
 
-            <money :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="model" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
+            <money dir="ltr" style="direction:ltr; unicode-bidi:isolate" :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="model" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
         </div>
 
-        <money v-else :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="model" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
+        <money dir="ltr" style="direction:ltr; unicode-bidi:isolate" v-else :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="model" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
 
         <div class="text-red text-sm mt-1 block" v-if="error" v-html="error"></div>
     </div>
@@ -45,6 +45,7 @@
 
 <script>
 import {Money} from 'v-money';
+import { moneyAffixes } from '../plugins/money-affixes';
 
 export default {
     name: "akaunting-money",
@@ -162,8 +163,7 @@ export default {
             money: {
                 decimal: this.currency.decimal_mark,
                 thousands: this.currency.thousands_separator,
-                prefix: (this.currency.symbol_first) ? this.currency.symbol : '',
-                suffix: (!this.currency.symbol_first) ? this.currency.symbol : '',
+                ...moneyAffixes(this.currency),
                 precision: parseInt(this.currency.precision),
                 masked: this.masked
             }
@@ -179,8 +179,7 @@ export default {
                     this.money = {
                         decimal: this.dynamicCurrency.decimal_mark,
                         thousands: this.dynamicCurrency.thousands_separator,
-                        prefix: (this.dynamicCurrency.symbol_first) ? this.dynamicCurrency.symbol : '',
-                        suffix: (! this.dynamicCurrency.symbol_first) ? this.dynamicCurrency.symbol : '',
+                        ...moneyAffixes(this.dynamicCurrency),
                         precision: parseInt(this.dynamicCurrency.precision),
                         masked: this.masked
                     };
@@ -220,8 +219,7 @@ export default {
             this.money = {
                 decimal: currency.decimal_mark,
                 thousands: currency.thousands_separator,
-                prefix: (currency.symbol_first) ? currency.symbol : '',
-                suffix: (!currency.symbol_first) ? currency.symbol : '',
+                ...moneyAffixes(currency),
                 precision: parseInt(currency.precision),
                 masked: this.masked
             };

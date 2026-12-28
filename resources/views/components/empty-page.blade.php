@@ -1,3 +1,40 @@
+@if (\App\Utilities\Ashkra::active())
+<section class="as-blank">
+    <span class="as-blank-icon">{{ \App\Utilities\Ashkra::icon('inbox', 28) }}</span>
+    <h1>{!! $title !!}</h1>
+    <p>{!! $description !!}</p>
+
+    <ul>
+        @foreach ($buttons as $button)
+            @if (! $checkPermissionCreate || user()->can($button['permission']))
+                @if (! empty($button['stack']))
+                    @stack($button['stack'] . '_start')
+                @endif
+                <li>
+                    <x-link href="{{ $button['url'] }}" class="as-option" override="class">
+                        <span class="as-tile as-good">{{ \App\Utilities\Ashkra::icon($loop->first ? 'plus' : 'download') }}</span>
+                        <span class="as-two"><strong>{{ $button['text'] }}</strong><small>{{ $button['description'] }}</small></span>
+                        {{ \App\Utilities\Ashkra::icon('chevron-left', 17) }}
+                    </x-link>
+                </li>
+                @if (! empty($button['stack']))
+                    @stack($button['stack'] . '_end')
+                @endif
+            @endif
+        @endforeach
+
+        @foreach ($suggestions ?: [] as $suggestion)
+            <li>
+                <x-link href="{{ url($suggestion->action_url) . '?' . http_build_query((array) $suggestion->action_parameters) }}" class="as-option" override="class">
+                    <span class="as-tile as-info">{{ \App\Utilities\Ashkra::icon('info') }}</span>
+                    <span class="as-two"><strong>{{ $suggestion->name }}</strong><small>{{ $suggestion->description ?? '' }}</small></span>
+                    {{ \App\Utilities\Ashkra::icon('chevron-left', 17) }}
+                </x-link>
+            </li>
+        @endforeach
+    </ul>
+</section>
+@else
 <div class="flex flex-col lg:flex-row">
     <div class="w-full lg:w-1/2">
         <div class="border-b px-2 pb-3">
@@ -76,6 +113,8 @@
         <img src="{{ $image }}" alt="{{ $title }}" class="ltr:scale-x-100 rtl:-scale-x-100" />
     </div>
 </div>
+
+@endif
 
 @push('css')
     <style>

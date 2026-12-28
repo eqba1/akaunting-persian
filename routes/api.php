@@ -43,6 +43,13 @@ Route::group(['as' => 'api.'], function () {
     Route::apiResource('documents', 'Document\Documents', ['middleware' => ['date.format', 'money', 'dropzone']]);
     Route::apiResource('documents.transactions', 'Document\DocumentTransactions', ['middleware' => ['date.format', 'money', 'dropzone']]);
 
+    // Postal labels
+    Route::get('postal-labels/templates', 'Sales\PostalLabels@templates')->name('postal-labels.templates');
+    Route::get('postal-labels/pdf', 'Sales\PostalLabels@pdfSelected')->name('postal-labels.pdf-selected');
+    Route::get('postal-labels/{postal_label}/pdf', 'Sales\PostalLabels@pdf')->name('postal-labels.pdf');
+    Route::get('documents/{document}/postal-label', 'Sales\PostalLabels@document')->name('documents.postal-label');
+    Route::apiResource('postal-labels', 'Sales\PostalLabels');
+
     // Accounts
     Route::get('accounts/{account}/enable', 'Banking\Accounts@enable')->name('accounts.enable');
     Route::get('accounts/{account}/disable', 'Banking\Accounts@disable')->name('accounts.disable');

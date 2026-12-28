@@ -20,6 +20,10 @@ class Versions
     {
         $output = '';
 
+        if (! config('marketplace.remote_api', false)) {
+            return $output;
+        }
+
         $url = 'https://api.github.com/repos/akaunting/akaunting/releases';
 
         $http = new \GuzzleHttp\Client(['verify' => false]);

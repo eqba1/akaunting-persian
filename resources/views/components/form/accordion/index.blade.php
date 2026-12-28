@@ -1,4 +1,4 @@
-<div {{ ((! $attributes->has('override')) || ($attributes->has('override') && ! in_array('class', explode(',', $attributes->get('override'))))) ? $attributes->merge(['class' => 'mb-14']) : $attributes }}
+<div {{ ((! $attributes->has('override')) || ($attributes->has('override') && ! in_array('class', explode(',', $attributes->get('override'))))) ? $attributes->merge(['class' => 'as-section as-accordion mb-14']) : $attributes }}
     x-data="{ {{ $type }} : {{ ($open) ? "'open'" : "'close'" }} }"
 >
     @if (! empty($head) && $head->isNotEmpty())

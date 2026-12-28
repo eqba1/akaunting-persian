@@ -10,15 +10,18 @@ import GlobalComponents from './globalComponents';
 import GlobalDirectives from './globalDirectives';
 
 // element ui language configuration
-import lang from 'element-ui/lib/locale/lang/en';
+import english from 'element-ui/lib/locale/lang/en';
+import persian from 'element-ui/lib/locale/lang/fa';
 import locale from 'element-ui/lib/locale';
+import text, { isPersian } from './persian';
 
-locale.use(lang);
+locale.use(isPersian() ? persian : english);
 
 // asset imports
 
 export default {
     install(Vue) {
+        Vue.prototype.$text = text;
         Vue.use(GlobalComponents);
         Vue.use(GlobalDirectives);
         Vue.use(Notifications);

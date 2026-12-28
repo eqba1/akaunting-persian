@@ -3,6 +3,8 @@
 namespace App\View\Presenters;
 
 use Akaunting\Menu\Presenters\Presenter;
+use App\Utilities\Ashkra;
+use App\Utilities\AshkraIcons;
 use Illuminate\Support\Str;
 
 class Menu extends Presenter
@@ -187,6 +189,10 @@ class Menu extends Presenter
     {
         if (empty($item->icon)) {
             return '';
+        }
+
+        if (Ashkra::active() && $svg = AshkraIcons::forMenu($item->icon)) {
+            return '<div class="w-8 h-8 flex items-center justify-center ltr:mr-2 rtl:ml-2 pointer-events-none">' . $svg . '</div>' . PHP_EOL;
         }
 
         $state = empty($item->getChilds()) ? $this->iconState($item) : $this->iconChildState($item);

@@ -33,7 +33,7 @@ class Currency extends Form
             'value' => 'name'
         ];
 
-        $this->currencies = Model::enabled()->orderBy('name')->pluck('name', 'code');
+        $this->currencies = Model::enabled()->orderBy('name')->get(['name', 'code'])->pluck('name', 'code');
 
         if (! empty($this->options)) {
             $this->currencies = $this->options;

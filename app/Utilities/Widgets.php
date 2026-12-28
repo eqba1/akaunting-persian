@@ -211,12 +211,8 @@ class Widgets
 
     public static function optimizeCoreWidgets()
     {
-        $core_widgets = collect(static::getCoreWidgets());
-
-        $core_widgets->pop();
-
-        $core_widgets->push('App\Widgets\BankFeeds');
-
-        static::setCoreWidgets($core_widgets->all());
+        // The last core widget used to be replaced by an advert for the paid Bank Feeds app.
+        // New dashboards keep the core widgets as they are.
+        static::setCoreWidgets(static::getCoreWidgets());
     }
 }

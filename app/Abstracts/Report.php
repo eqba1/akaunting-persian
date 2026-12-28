@@ -22,6 +22,7 @@ use App\Traits\DateTime;
 use App\Traits\SearchString;
 use App\Traits\Translations;
 use App\Utilities\Date;
+use App\Utilities\Jalali;
 use App\Utilities\Export as ExportHelper;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -250,7 +251,8 @@ abstract class Report
             ->setDataset($this->tables[$table_key], 'donut', array_values($values));
 
         $chart->options['legend']['width'] = 105;
-        $chart->options['legend']['position'] = 'right';
+        // A donut has no axis to reverse, so only the legend mirrors.
+        $chart->options['legend']['position'] = language()->direction() === 'rtl' ? 'left' : 'right';
 
         return $chart;
     }
@@ -282,7 +284,7 @@ abstract class Report
                 }
 
                 if ($this->has_money) {
-                    $values = array_map(fn($value) => money($value)->format(), $values);
+                    $values = array_map(fn($value) => \App\Utilities\DisplayScale::format($value), $values);
                 }
 
                 $data[$table_key][$group][$this->row_names[$table_key][$key]] = $values;
@@ -291,7 +293,7 @@ abstract class Report
             $footer_totals = $this->footer_totals[$table_key];
 
             if ($this->has_money) {
-                $footer_totals = array_map(fn($value) => money($value)->format(), $footer_totals);
+                $footer_totals = array_map(fn($value) => \App\Utilities\DisplayScale::format($value), $footer_totals);
             }
 
             $data[$table_key]['totals'] = $footer_totals;
@@ -370,7 +372,9 @@ abstract class Report
 
     public function setYear()
     {
-        $this->year = request()->filled('start_date') ? Date::parse(request('start_date'))->year : Date::now()->year;
+        $date = request()->filled('start_date') ? Date::parse(request('start_date')) : Date::now();
+
+        $this->year = $this->usesJalaliCalendar() ? Jalali::yearOf($date) : $date->year;
     }
 
     public function setViews()
@@ -432,12 +436,7 @@ abstract class Report
                 $this->footer_totals[$table_key][$date] = 0;
             }
 
-            match ($period) {
-                'weekly'    => $start->addWeek(),
-                'quarterly' => $start->addQuarter(),
-                'yearly'    => $start->addYear(),
-                default     => $start->addMonth(),
-            };
+            $start = $this->addPeriod($start, $period);
         }
     }
 

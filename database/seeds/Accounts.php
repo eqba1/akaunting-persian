@@ -33,7 +33,7 @@ class Accounts extends Seeder
             'company_id' => $company_id,
             'name' => trans('demo.accounts.cash'),
             'number' => '1',
-            'currency_code' => 'USD',
+            'currency_code' => config('money.defaults.currency', 'USD'),
             'bank_name' => trans('demo.accounts.cash'),
             'enabled' => '1',
             'created_from' => 'core::seed',

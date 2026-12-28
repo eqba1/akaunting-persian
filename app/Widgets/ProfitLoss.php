@@ -67,24 +67,7 @@ class ProfitLoss extends Widget
 
     public function getLabels(): array
     {
-        $labels = [];
-
-        $start_date = $this->start_date->copy();
-
-        $counter = $this->end_date->diffInMonths($this->start_date);
-
-        for ($j = 0; $j <= $counter; $j++) {
-            $labels[$j] = $start_date->format($this->getMonthlyDateFormat());
-
-            if ($this->period == 'month') {
-                $start_date->addMonth();
-            } else {
-                $start_date->addMonths(3);
-                $j += 2;
-            }
-        }
-
-        return $labels;
+        return $this->getChartPeriodLabels($this->start_date, $this->end_date, $this->period);
     }
 
     public function getIncome(): array
@@ -133,40 +116,8 @@ class ProfitLoss extends Widget
 
     public function calculateTotals($items, $date_field, $totals = []): array
     {
-        $date_format = 'Y-m';
-
-        if ($this->period == 'month') {
-            $n = 1;
-            $start_date = $this->start_date->format($date_format);
-            $end_date = $this->end_date->format($date_format);
-            $next_date = $start_date;
-        } else {
-            $n = 3;
-            $start_date = $this->start_date->quarter;
-            $end_date = $this->end_date->quarter;
-            $next_date = $start_date;
-        }
-
-        $s = clone $this->start_date;
-
-        //$totals[$start_date] = 0;
-        while ($next_date <= $end_date) {
-            if (! isset($totals[$next_date])) {
-                $totals[$next_date] = 0;
-            }
-
-            if ($this->period == 'month') {
-                $next_date = $s->addMonths($n)->format($date_format);
-            } else {
-                if (isset($totals[4])) {
-                    break;
-                }
-
-                $next_date = $s->addMonths($n)->quarter;
-            }
-        }
-
-        $this->setTotals($totals, $items, $date_field, $date_format);
+        $totals += array_fill_keys(array_keys($this->getChartPeriods($this->start_date, $this->end_date, $this->period)), 0);
+        $this->setTotals($totals, $items, $date_field, 'Y-m');
 
         return $totals;
     }
@@ -174,11 +125,7 @@ class ProfitLoss extends Widget
     public function setTotals(&$totals, $items, $date_field, $date_format): void
     {
         foreach ($items as $item) {
-            if ($this->period == 'month') {
-                $i = Date::parse($item->$date_field)->format($date_format);
-            } else {
-                $i = Date::parse($item->$date_field)->quarter;
-            }
+            $i = $this->getChartPeriodKey(Date::parse($item->$date_field), $this->period);
 
             if (! isset($totals[$i])) {
                 continue;

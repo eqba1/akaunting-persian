@@ -26,7 +26,7 @@
           <button type="button"
                   class="close"
                   data-dismiss="alert"
-                  aria-label="Close"
+                  :aria-label="$text('بستن', 'Close')"
                   @click="dismissAlert">
             <span aria-hidden="true">×</span>
           </button>

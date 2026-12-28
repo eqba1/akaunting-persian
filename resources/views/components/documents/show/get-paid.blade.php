@@ -41,7 +41,7 @@
 
             @stack('timeline_get_paid_body_button_payment_end')
 
-            @if (! $hideAcceptPayment)
+            @if (! $hideAcceptPayment && config('marketplace.enabled', false))
                 <x-link href="{{ route('apps.categories.show', [
                         'alias' => 'payment-method',
                         'utm_source' => $type,
@@ -130,7 +130,7 @@
 
                             @php
                                 $message = trans('general.delete_confirm', [
-                                    'name' => '<strong>' . Date::parse($transaction->paid_at)->format(company_date_format()) . ' - ' . money($transaction->amount, $transaction->currency_code) . ' - ' . $transaction->account->name . '</strong>',
+                                    'name' => '<strong>' . company_date($transaction->paid_at) . ' - ' . money($transaction->amount, $transaction->currency_code) . ' - ' . $transaction->account->name . '</strong>',
                                     'type' => strtolower(trans_choice('general.transactions', 1))
                                 ]);
                             @endphp

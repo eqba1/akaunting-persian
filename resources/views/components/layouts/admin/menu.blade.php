@@ -1,12 +1,18 @@
 @props(['companies'])
 
+@php $ashkra = \App\Utilities\Ashkra::active(); @endphp
+
 <x-loading.menu />
 
 <div class="container flex items-center py-3 mb-4 border-b-2 xl:hidden">
     <span class="material-icons text-black js-hamburger-menu">menu</span>
 
     <div class="flex items-center m-auto">
-        <img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="w-8 m-auto" alt="Akaunting" />
+        @if ($ashkra)
+            <span class="as-brand-mark"><img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="as-brand-logo" alt="Akaunting" /></span>
+        @else
+            <img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="w-8 m-auto" alt="Akaunting" />
+        @endif
         <span class="ltr:ml-2 rtl:mr-2">{{ Str::limit(setting('company.name'), 22) }}</span>
     </div>
 
@@ -28,6 +34,7 @@
 </div>
 
 @stack('menu_start')
+<style>.js-menu .menu-list { padding-bottom:48px; }</style>
 
 <div
     x-data="{ }"
@@ -40,7 +47,11 @@
     x-ref="realMenu"
     class="w-70 h-screen flex hidden fixed top-0 js-menu z-20 xl:z-10 transition-all ltr:-left-80 rtl:-right-80 xl:ltr:left-0 xl:rtl:right-0"
 >
-    <div class="w-14 py-7 px-1 bg-lilac-900 z-10 menu-scroll overflow-y-auto overflow-x-hidden">
+    <div class="as-topbar w-14 py-7 px-1 bg-lilac-900 z-10 menu-scroll overflow-y-auto overflow-x-hidden">
+        @if ($ashkra)
+            @include('components.layouts.admin.quick-search')
+        @endif
+
         <div
             data-tooltip-target="tooltip-profile"
             data-tooltip-placement="{{ language()->direction() === 'rtl' ? 'left' : 'right' }}"
@@ -56,7 +67,7 @@
             @elseif (is_object(user()->picture))
                 <img src="{{ Storage::url(user()->picture->id) }}" class="w-8 h-8 m-auto rounded-full text-transparent" alt="{{ user()->name }}" title="{{ user()->name }}">
             @else
-                <span id="menu-profile-icon" name="account_circle" class="material-icons-outlined text-purple w-8 h-8 flex items-center justify-center text-center text-2xl pointer-events-none" title="{{ user()->name }}" aria-label="{{ user()->name }}">
+                <span id="menu-profile-icon" name="account_circle" @if ($ashkra) data-initial="{{ mb_substr(trim(user()->name), 0, 1) }}" @endif class="material-icons-outlined text-purple w-8 h-8 flex items-center justify-center text-center text-2xl pointer-events-none" title="{{ user()->name }}" aria-label="{{ user()->name }}">
                     account_circle
                 </span>
             @endif
@@ -97,8 +108,15 @@
             <x-tooltip id="tooltip-new" placement="{{ language()->direction() === 'rtl' ? 'left' : 'right' }}" message="{{ trans('general.new') }}">
                 <button type="button" class="add-item menu-button flex items-center justify-center w-8 h-8 mb-2.5 cursor-pointer js-menu-toggles" data-menu="add-new-menu">
                     <span id="menu-neww-icon" name="add_circle_outline" class="material-icons-outlined text-purple text-2xl pointer-events-none">add_circle_outline</span>
+                    @if ($ashkra)<span class="as-new-label pointer-events-none">ثبت جدید</span>@endif
                 </button>
             </x-tooltip>
+
+            @if (\App\Utilities\Ashkra::hasCalendar())
+                @canany(['read-purchases-bills', 'read-cheques-cheques', 'read-sales-invoices'])
+                    <a class="as-top-calendar" href="{{ route('sms-notifications.calendar') }}" aria-label="تقویم سررسیدها" title="تقویم سررسیدها">{{ \App\Utilities\Ashkra::icon('calendar-days', 20) }}</a>
+                @endcanany
+            @endif
 
             <x-tooltip id="tooltip-settings" placement="{{ language()->direction() === 'rtl' ? 'left' : 'right' }}" message="{{ trans_choice('general.settings', 2) }}">
                 <button type="button" class="settings-item menu-button flex items-center justify-center w-8 h-8 mb-2.5 cursor-pointer js-menu-toggles" data-menu="settings-menu">
@@ -106,11 +124,7 @@
                 </button>
             </x-tooltip>
 
-            <x-tooltip id="tooltip-support" placement="{{ language()->direction() === 'rtl' ? 'left' : 'right' }}" message="{{ trans('general.help') }}">
-                <x-link href="{{ url(trans('header.support_link')) }}" target="_blank" class="flex items-center justify-center w-8 h-8 mb-2.5 cursor-pointer js-menu-toggles" override="class">
-                    <span id="menu-support-icon" class="material-icons-outlined text-purple text-2xl pointer-events-none">support</span>
-                </x-link>
-            </x-tooltip>
+            {{-- The help icon linked to Akaunting's own support site; not shown. --}}
         </div>
 
         <livewire:menu.favorites />
@@ -121,7 +135,10 @@
     <nav class="menu-list js-main-menu" id="sidenav-main">
         @stack('main_menu_company_start')
 
-        <div class="relative mb-5 cursor-pointer">
+        <div class="as-brand relative mb-5 cursor-pointer">
+            @if ($ashkra)
+                <a class="as-brand-mark" href="{{ route('dashboard') }}" aria-label="Akaunting، داشبورد"><img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="as-brand-logo" alt="Akaunting" /><strong>Akaunting</strong></a>
+            @endif
             <button type="button" class="flex items-center" data-dropdown-toggle="dropdown-menu-company">
                 <div class="w-8 h-8 flex items-center justify-center">
                     <img src="{{ asset('public/img/akaunting-logo-green.svg') }}" class="w-6 h-6" alt="Akaunting" />
@@ -167,9 +184,23 @@
 
         <div class="main-menu transform">
             {!! menu('admin') !!}
+
+            @if ($ashkra)
+                <h6 class="navbar-heading">مدیریت</h6>
+                <ul class="as-manage">
+                    <li><button type="button" data-open-menu="settings-menu">{{ \App\Utilities\Ashkra::icon('settings', 20) }} {{ trans_choice('general.settings', 2) }}</button></li>
+                    @can('read-auth-users')
+                        <li><a href="{{ route('users.index') }}" @if (request()->routeIs('users.*')) aria-current="page" @endif>{{ \App\Utilities\Ashkra::icon('users', 20) }} {{ trans_choice('general.users', 2) }}</a></li>
+                    @endcan
+                </ul>
+                @if (\App\Utilities\Ashkra::hasCalendar())
+                    @include('sms-notifications::calendar.glance')
+                @endif
+            @endif
         </div>
 
         @stack('main_menu_admin_end')
+
     </nav>
 
     @stack('main_menu_end')
@@ -273,6 +304,10 @@
     </div>
 
     @stack('add_new_menu_end')
+        <div data-testid="sidebar-version" style="position:absolute; bottom:0; width:calc(100% - 56px); {{ language()->direction() === 'rtl' ? 'left:0' : 'right:0' }}; padding:12px 0; text-align:center; font-size:11px; color:#666; background:#f4f5fc; z-index:30">
+            {{ trans('footer.version') }}
+            <span dir="ltr">{{ app()->getLocale() === 'fa-IR' ? strtr(version('short'), array_combine(range(0, 9), ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'])) : version('short') }}</span>
+        </div>
 
     <button type="button" class="toggle-button absolute ltr:-right-2 rtl:-left-2 top-8 cursor-pointer transition-opacity ease-in-out z-50">
         <span class="material-icons text-lg text-purple transform ltr:rotate-90 rtl:-rotate-90 pointer-events-none">expand_circle_down</span>

@@ -67,6 +67,10 @@ abstract class Widget
         }
 
         if (Reports::isModule($this->report_class) && Reports::isModuleDisabled($this->report_class)) {
+            if (! config('marketplace.enabled', false)) {
+                return $empty_url;
+            }
+
             $alias = Reports::getModuleAlias($this->report_class);
 
             return route('apps.app.show', [

@@ -297,7 +297,7 @@ class Reports extends Controller
             return response()->json([
                 'success' => false,
                 'error' => true,
-                'message' => 'Class does not exist',
+                'message' => trans('messages.error.report_class'),
                 'html' => '',
             ]);
         }

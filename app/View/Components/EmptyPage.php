@@ -349,7 +349,7 @@ class EmptyPage extends Component
 
     public function getSuggestionModules()
     {
-        if ((! $user = user()) || $user->cannot('read-modules-home')) {
+        if (! config('marketplace.enabled', false) || (! $user = user()) || $user->cannot('read-modules-home')) {
             return [];
         }
 

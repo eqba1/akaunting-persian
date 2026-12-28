@@ -15,12 +15,12 @@
 
         @foreach($totals as $total)
         <td class="{{ $class->column_value_width }} py-4 ltr:text-right rtl:text-left text-black-400 font-medium text-xs print-alignment">
-            <x-money :amount="$total" />
+            {{ \App\Utilities\DisplayScale::format($total) }}
         </td>
         @endforeach
 
         <td class="{{ $class->column_name_width }} py-4 ltr:text-right rtl:text-left text-black-400 font-medium text-xs print-alignment">
-            <x-money :amount="$grand_total" />
+            {{ \App\Utilities\DisplayScale::format($grand_total) }}
         </td>
     </tr>
 </tfoot>

@@ -295,7 +295,7 @@ class Accounts extends Controller
         $currency_code = default_currency();
 
         if (isset($account->currency_code)) {
-            $currencies = Currency::enabled()->pluck('name', 'code')->toArray();
+            $currencies = Currency::enabled()->get(['name', 'code'])->pluck('name', 'code')->toArray();
 
             if (array_key_exists($account->currency_code, $currencies)) {
                 $currency_code = $account->currency_code;

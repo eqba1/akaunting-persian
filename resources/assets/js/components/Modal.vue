@@ -20,7 +20,7 @@
                       v-if="showClose"
                       @click="closeModal"
                       data-dismiss="modal"
-                      aria-label="Close">
+                      :aria-label="$text('بستن', 'Close')">
                 <span :aria-hidden="!show">×</span>
               </button>
             </slot>

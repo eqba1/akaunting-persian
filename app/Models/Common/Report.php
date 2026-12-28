@@ -86,6 +86,22 @@ class Report extends Model
      *
      * @return string
      */
+    public function getNameAttribute($value)
+    {
+        return \App\Utilities\PersianLabels::seeded($value, [
+            'reports.income_summary', 'reports.expense_summary', 'reports.income_expense_summary',
+            'reports.profit_loss', 'reports.tax_summary', 'reports.balance_sheet', 'reports.cash_flow_statement',
+        ]);
+    }
+
+    public function getDescriptionAttribute($value)
+    {
+        return \App\Utilities\PersianLabels::seeded($value, [
+            'demo.reports.income', 'demo.reports.expense', 'demo.reports.income_expense',
+            'demo.reports.tax', 'demo.reports.profit_loss', 'demo.reports.balance_sheet', 'demo.reports.cash_flow',
+        ]);
+    }
+
     public function getAliasAttribute()
     {
         if (Str::startsWith($this->class, 'App\\')) {

@@ -1,14 +1,14 @@
 <akaunting-recurring
-    start-text="{!! trans('recurring.limit_date', ['type' => Str::replace('-recurring', '', $type)]) !!}"
+    start-text="{!! trans('recurring.limit_date', ['type' => \App\Utilities\Ashkra::documentName(Str::replace('-recurring', '', $type))]) !!}"
     :date-range-text="{{ json_encode(trans('general.date_range')) }}"
     middle-text="{!! trans('recurring.limit_middle') !!}"
-    end-text="{{ Str::plural(Str::replace('-recurring', '', $type)) }}"
+    end-text="{{ \App\Utilities\Ashkra::active() ? \App\Utilities\Ashkra::documentName($type) : Str::plural(Str::replace('-recurring', '', $type)) }}"
     send-email-text="{{ trans('recurring.send_email_auto') }}"
     send-email-yes-text="{{ trans('general.yes') }}"
     send-email-no-text="{{ trans('general.no') }}"
 
     :frequencies="{{ json_encode($frequencies) }}"
-    frequency-text="{!! trans('recurring.frequency_type', ['type' => Str::replace('-recurring', '', $type)]) !!}"
+    frequency-text="{!! trans('recurring.frequency_type', ['type' => \App\Utilities\Ashkra::documentName(Str::replace('-recurring', '', $type))]) !!}"
     frequency-every-text="{!! trans('recurring.every') !!}"
     frequency-value="{{ $frequency }}"
     :frequency-error="form.errors.get('recurring_frequency')"

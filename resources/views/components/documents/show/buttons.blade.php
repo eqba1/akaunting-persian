@@ -21,3 +21,11 @@
 @endif
 
 @stack('edit_button_end')
+
+@if ($document->type === \App\Models\Document\Document::INVOICE_TYPE && \App\Utilities\PostalLabels::enabled())
+    @can('read-sales-postal-labels')
+        <x-link href="{{ route('invoices.postal-label', $document->id) }}" id="show-more-actions-postal-label-{{ $document->type }}">
+            {{ trans('postal_labels.download') }}
+        </x-link>
+    @endcan
+@endif

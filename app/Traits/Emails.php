@@ -45,7 +45,7 @@ trait Emails
             'success' => false,
             'error' => true,
             'data' => null,
-            'message' => 'Too many emails sent!',
+            'message' => trans('messages.error.too_many_emails'),
         ];
     }
 }

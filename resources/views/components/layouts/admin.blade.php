@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html dir="{{ language()->direction() }}" lang="{{ app()->getLocale() }}">
+<html dir="{{ language()->direction() }}" lang="{{ app()->getLocale() }}" @class(['ashkra-ui' => \App\Utilities\Ashkra::active()])>
     <x-layouts.admin.head>
         @if (! empty($metaTitle))
         <x-slot name="metaTitle">
@@ -19,6 +19,12 @@
     @endmobile
 
         @stack('body_start')
+
+        @if (\App\Utilities\Ashkra::hasCalendar())
+            @canany(['read-purchases-bills', 'read-cheques-cheques', 'read-sales-invoices', 'read-common-dashboards', 'read-banking-accounts', 'read-banking-transactions'])
+                @include('components.layouts.admin.pocket')
+            @endcanany
+        @endif
 
         <x-layouts.admin.menu />
 

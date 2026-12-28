@@ -44,6 +44,18 @@
 
         @stack('button_pdf_end')
 
+        @if ($document->type === \App\Models\Document\Document::INVOICE_TYPE && \App\Utilities\PostalLabels::enabled())
+            @can('read-sales-postal-labels')
+                <x-dropdown.link href="{{ route('invoices.postal-label', $document->id) }}" id="show-more-actions-postal-label-pdf-{{ $document->type }}">
+                    {{ trans('postal_labels.download') }}
+                </x-dropdown.link>
+
+                <x-dropdown.link href="{{ route('invoices.postal-label', [$document->id, 'output' => 'print']) }}" target="_blank" id="show-more-actions-postal-label-print-{{ $document->type }}">
+                    {{ trans('postal_labels.print_labels') }}
+                </x-dropdown.link>
+            @endcan
+        @endif
+
         @if (! in_array($document->status, $hideButtonStatuses))
             @if (! $hideDivider2)
                 <x-dropdown.divider />
@@ -51,7 +63,15 @@
 
             @stack('share_button_start')
 
-            @if (! $hideShare)
+            @php $sendBlocked = \App\Utilities\InvoicePaymentOptions::sendBlocked($document); @endphp
+
+            @if ($sendBlocked && (! $hideShare || ! $hideEmail))
+                <x-tooltip message="{{ trans('invoice_payments.admin.send_blocked') }}" placement="{{ language()->direction() === 'rtl' ? 'right' : 'left' }}">
+                    <x-dropdown.button disabled="disabled">
+                        {{ trans('general.share_link') }}
+                    </x-dropdown.button>
+                </x-tooltip>
+            @elseif (! $hideShare)
                 @if ($document->status != 'cancelled')
                     <x-dropdown.button id="show-more-actions-share-link-{{ $document->type }}" @click="onShareLink('{{ route($shareRoute, $document->id) }}')">
                         {{ trans('general.share_link') }}
@@ -63,7 +83,7 @@
 
             @stack('edit_button_start')
 
-            @if (! $hideEmail)
+            @if (! $hideEmail && ! $sendBlocked)
                 @if ($document->contact_email)
                     <x-dropdown.button id="show-more-actions-send-email-{{ $document->type }}" @click="onSendEmail('{{ route($emailRoute, $document->id) }}')">
                         {{ trans($textEmail) }}

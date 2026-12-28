@@ -38,7 +38,7 @@ class Suggestions extends Component
     protected function setSuggestions()
     {
         // No need to add suggestions in console
-        if (app()->runningInConsole() || !config('app.installed')) {
+        if (! config('marketplace.enabled', false) || app()->runningInConsole() || !config('app.installed')) {
             return [];
         }
 

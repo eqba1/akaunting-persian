@@ -2,6 +2,13 @@
     <x-slot name="title">{{ trans('general.title.edit', ['type' => trans_choice('general.users', 1)]) }}</x-slot>
 
     <x-slot name="content">
+        @if (user()->id == $user->id)
+            <div class="mb-6">
+                <a href="{{ route(user()->isCustomer() ? 'portal.two-factor.show' : 'two-factor.show') }}" class="text-purple underline" data-testid="profile-two-factor">
+                    {{ trans('two_factor.menu') }} — Google Authenticator
+                </a>
+            </div>
+        @endif
         <x-form.container>
             <x-form id="user" method="PATCH" :route="[$route, $user->id]" :model="$user">
                 <x-form.section>

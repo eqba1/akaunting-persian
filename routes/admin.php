@@ -21,6 +21,7 @@ Route::group(['prefix' => 'common'], function () {
     Route::get('companies/{company}/disable', 'Common\Companies@disable')->name('companies.disable');
     Route::resource('companies', 'Common\Companies', ['middleware' => ['dropzone']]);
 
+    Route::post('dashboards/display-scale', 'Common\DisplayScale@update')->middleware('permission:update-common-dashboards')->name('dashboards.display-scale');
     Route::get('dashboards/{dashboard}/switch', 'Common\Dashboards@switch')->name('dashboards.switch');
     Route::get('dashboards/{dashboard}/enable', 'Common\Dashboards@enable')->name('dashboards.enable');
     Route::get('dashboards/{dashboard}/disable', 'Common\Dashboards@disable')->name('dashboards.disable');
@@ -66,18 +67,30 @@ Route::group(['prefix' => 'auth'], function () {
     Route::get('users/{user}/invite', 'Auth\Users@invite')->name('users.invite');
     Route::resource('users', 'Auth\Users', ['middleware' => ['dropzone']]);
 
+    Route::get('two-factor', 'Auth\TwoFactorSettings@show')->name('two-factor.show');
+    Route::post('two-factor/enable', 'Auth\TwoFactorSettings@enable')->middleware('throttle:10,1')->name('two-factor.enable');
+    Route::post('two-factor/confirm', 'Auth\TwoFactorSettings@confirm')->middleware('throttle:10,1')->name('two-factor.confirm');
+    Route::post('two-factor/cancel', 'Auth\TwoFactorSettings@cancel')->name('two-factor.cancel');
+    Route::post('two-factor/recovery-codes', 'Auth\TwoFactorSettings@regenerate')->middleware('throttle:10,1')->name('two-factor.regenerate');
+    Route::delete('two-factor', 'Auth\TwoFactorSettings@disable')->middleware('throttle:10,1')->name('two-factor.disable');
+
     Route::get('profile/{user}/edit', 'Auth\Users@edit')->name('profile.edit');
     Route::patch('profile/{user}', 'Auth\Users@update')->middleware('dropzone')->name('profile.update');
 });
 
 Route::group(['prefix' => 'sales'], function () {
     Route::get('invoices/{invoice}/sent', 'Sales\Invoices@markSent')->name('invoices.sent');
+    Route::patch('invoices/{invoice}/payment-options', 'Sales\InvoicePayments@saveOptions')->name('invoices.payment-options.update');
+    Route::post('invoices/{invoice}/cash-payment', 'Sales\InvoicePayments@declareCash')->name('invoices.cash-payment.store');
+    Route::post('invoices/{invoice}/payment-requests/{payment_request}/approve', 'Sales\InvoicePayments@approve')->name('invoices.payment-requests.approve');
+    Route::post('invoices/{invoice}/payment-requests/{payment_request}/reject', 'Sales\InvoicePayments@reject')->name('invoices.payment-requests.reject');
     Route::get('invoices/{invoice}/cancelled', 'Sales\Invoices@markCancelled')->name('invoices.cancelled');
     Route::get('invoices/{invoice}/restore', 'Sales\Invoices@restoreInvoice')->name('invoices.restore');
     Route::get('invoices/{invoice}/email', 'Sales\Invoices@emailInvoice')->name('invoices.email');
     Route::get('invoices/{invoice}/print', 'Sales\Invoices@printInvoice')->name('invoices.print');
     Route::get('invoices/{invoice}/pdf', 'Sales\Invoices@pdfInvoice')->name('invoices.pdf');
     Route::get('invoices/{invoice}/duplicate', 'Sales\Invoices@duplicate')->name('invoices.duplicate');
+    Route::get('invoices/{invoice}/postal-label', 'Sales\PostalLabels@invoice')->name('invoices.postal-label');
     Route::post('invoices/import', 'Sales\Invoices@import')->middleware('import')->name('invoices.import');
     Route::get('invoices/export', 'Sales\Invoices@export')->name('invoices.export');
     Route::resource('invoices', 'Sales\Invoices', ['middleware' => ['date.format', 'money', 'dropzone']]);
@@ -93,9 +106,16 @@ Route::group(['prefix' => 'sales'], function () {
     Route::get('customers/{customer}/enable', 'Sales\Customers@enable')->name('customers.enable');
     Route::get('customers/{customer}/disable', 'Sales\Customers@disable')->name('customers.disable');
     Route::get('customers/{customer}/duplicate', 'Sales\Customers@duplicate')->name('customers.duplicate');
+    Route::get('customers/{customer}/postal-label', 'Sales\PostalLabels@customer')->name('customers.postal-label');
     Route::post('customers/import', 'Sales\Customers@import')->middleware('import')->name('customers.import');
     Route::get('customers/export', 'Sales\Customers@export')->name('customers.export');
     Route::resource('customers', 'Sales\Customers');
+
+    Route::get('postal-labels/print', 'Sales\PostalLabels@printSelected')->name('postal-labels.print-selected');
+    Route::get('postal-labels/pdf', 'Sales\PostalLabels@pdfSelected')->name('postal-labels.pdf-selected');
+    Route::get('postal-labels/{postal_label}/print', 'Sales\PostalLabels@print')->name('postal-labels.print');
+    Route::get('postal-labels/{postal_label}/pdf', 'Sales\PostalLabels@pdf')->name('postal-labels.pdf');
+    Route::resource('postal-labels', 'Sales\PostalLabels');
 });
 
 Route::group(['prefix' => 'purchases'], function () {
@@ -185,6 +205,14 @@ Route::group(['prefix' => 'settings'], function () {
     Route::get('taxes/export', 'Settings\Taxes@export')->name('taxes.export');
     Route::resource('taxes', 'Settings\Taxes');
 
+    Route::get('mcp/requests', 'Settings\McpRequests@index')->name('mcp-requests.index');
+    Route::get('mcp/requests/{mcp_request}', 'Settings\McpRequests@show')->name('mcp-requests.show');
+
+    Route::get('api-keys/documentation', 'Settings\ApiDocumentation@show')->middleware('permission:read-settings-api-keys')->name('api-keys.documentation');
+    Route::get('api-keys/{api_key}/enable', 'Settings\ApiKeys@enable')->name('api-keys.enable');
+    Route::get('api-keys/{api_key}/disable', 'Settings\ApiKeys@disable')->name('api-keys.disable');
+    Route::resource('api-keys', 'Settings\ApiKeys')->parameters(['api-keys' => 'api_key']);
+
     Route::group(['as' => 'settings.'], function () {
         Route::get('company', 'Settings\Company@edit')->name('company.edit');
         Route::patch('company', 'Settings\Company@update')->middleware('dropzone')->name('company.update');
@@ -201,6 +229,10 @@ Route::group(['prefix' => 'settings'], function () {
         Route::get('email-templates/get', 'Settings\EmailTemplates@get')->name('email-templates.get');
         Route::get('schedule', 'Settings\Schedule@edit')->name('schedule.edit');
         Route::patch('schedule', 'Settings\Schedule@update')->name('schedule.update');
+        Route::get('mcp', 'Settings\Mcp@edit')->name('mcp.edit');
+        Route::patch('mcp', 'Settings\Mcp@update')->name('mcp.update');
+        Route::get('postal-label', 'Settings\PostalLabel@edit')->name('postal-label.edit');
+        Route::patch('postal-label', 'Settings\PostalLabel@update')->name('postal-label.update');
     });
 });
 
@@ -209,36 +241,32 @@ Route::group(['as' => 'settings.'], function () {
     Route::patch('{alias}/settings', 'Settings\Modules@update')->middleware('dropzone')->name('module.update');
 });
 
-Route::group(['as' => 'apps.', 'prefix' => 'apps'], function () {
-    Route::resource('api-key', 'Modules\ApiKey');
+Route::group(['as' => 'apps.', 'prefix' => 'apps', 'middleware' => 'marketplace.enabled'], function () {
+    Route::resource('home', 'Modules\Home');
 
-    Route::group(['middleware' => 'api.key'], function () {
-        Route::resource('home', 'Modules\Home');
+    Route::resource('my', 'Modules\My');
 
-        Route::resource('my', 'Modules\My');
+    Route::get('categories/{alias}', 'Modules\Tiles@categoryModules')->name('categories.show');
+    Route::get('vendors/{alias}', 'Modules\Tiles@vendorModules')->name('vendors.show');
+    Route::get('docs/{alias}', 'Modules\Item@documentation')->name('docs.show');
 
-        Route::get('categories/{alias}', 'Modules\Tiles@categoryModules')->name('categories.show');
-        Route::get('vendors/{alias}', 'Modules\Tiles@vendorModules')->name('vendors.show');
-        Route::get('docs/{alias}', 'Modules\Item@documentation')->name('docs.show');
+    Route::get('paid', 'Modules\Tiles@paidModules')->name('paid');
+    Route::get('new', 'Modules\Tiles@newModules')->name('new');
+    Route::get('free', 'Modules\Tiles@freeModules')->name('free');
+    Route::get('search', 'Modules\Tiles@searchModules')->name('search');
+    Route::post('{type}/load-more', 'Modules\Tiles@loadMore')->name('load-more');
+    Route::post('steps', 'Modules\Item@steps')->name('steps');
+    Route::post('download', 'Modules\Item@download')->name('download');
+    Route::post('unzip', 'Modules\Item@unzip')->name('unzip');
+    Route::post('copy', 'Modules\Item@copy')->name('copy');
+    Route::post('install', 'Modules\Item@install')->name('install');
 
-        Route::get('paid', 'Modules\Tiles@paidModules')->name('paid');
-        Route::get('new', 'Modules\Tiles@newModules')->name('new');
-        Route::get('free', 'Modules\Tiles@freeModules')->name('free');
-        Route::get('search', 'Modules\Tiles@searchModules')->name('search');
-        Route::post('{type}/load-more', 'Modules\Tiles@loadMore')->name('load-more');
-        Route::post('steps', 'Modules\Item@steps')->name('steps');
-        Route::post('download', 'Modules\Item@download')->name('download');
-        Route::post('unzip', 'Modules\Item@unzip')->name('unzip');
-        Route::post('copy', 'Modules\Item@copy')->name('copy');
-        Route::post('install', 'Modules\Item@install')->name('install');
-
-        Route::post('{alias}/releases', 'Modules\Item@releases')->name('app.releases');
-        Route::post('{alias}/reviews', 'Modules\Item@reviews')->name('app.reviews');
-        Route::get('{alias}/uninstall', 'Modules\Item@uninstall')->name('app.uninstall');
-        Route::get('{alias}/enable', 'Modules\Item@enable')->name('app.enable');
-        Route::get('{alias}/disable', 'Modules\Item@disable')->name('app.disable');
-        Route::get('{alias}', 'Modules\Item@show')->name('app.show');
-    });
+    Route::post('{alias}/releases', 'Modules\Item@releases')->name('app.releases');
+    Route::post('{alias}/reviews', 'Modules\Item@reviews')->name('app.reviews');
+    Route::get('{alias}/uninstall', 'Modules\Item@uninstall')->name('app.uninstall');
+    Route::get('{alias}/enable', 'Modules\Item@enable')->name('app.enable');
+    Route::get('{alias}/disable', 'Modules\Item@disable')->name('app.disable');
+    Route::get('{alias}', 'Modules\Item@show')->name('app.show');
 });
 
 Route::group(['prefix' => 'install'], function () {
@@ -247,9 +275,9 @@ Route::group(['prefix' => 'install'], function () {
     Route::get('updates/check', 'Install\Updates@check')->name('updates.check');
     Route::get('updates/run/{alias}/{version}', 'Install\Updates@run')->name('updates.run');
     Route::post('updates/steps', 'Install\Updates@steps')->name('updates.steps');
-    Route::post('updates/download', 'Install\Updates@download')->middleware('api.key')->name('updates.download');
-    Route::post('updates/unzip', 'Install\Updates@unzip')->middleware('api.key')->name('updates.unzip');
-    Route::post('updates/copy-files', 'Install\Updates@copyFiles')->middleware('api.key')->name('updates.copy');
+    Route::post('updates/download', 'Install\Updates@download')->name('updates.download');
+    Route::post('updates/unzip', 'Install\Updates@unzip')->name('updates.unzip');
+    Route::post('updates/copy-files', 'Install\Updates@copyFiles')->name('updates.copy');
     Route::post('updates/migrate', 'Install\Updates@migrate')->name('updates.migrate');
     Route::post('updates/finish', 'Install\Updates@finish')->name('updates.finish');
     Route::post('updates/redirect', 'Install\Updates@redirect')->name('updates.redirect');

@@ -6,6 +6,14 @@ use Illuminate\Support\Arr;
 
 trait Tailwind
 {
+    /** Colour of printed documents. The old stock purple, stored on earlier documents and settings, is now green. */
+    public function getDocumentColor($color): string
+    {
+        return empty($color) || in_array(strtolower($color), ['purple', 'purple-500', '#55588b'], true)
+            ? '#047b54'
+            : $this->getHexCodeOfTailwindClass($color);
+    }
+
     public function getHexCodeOfTailwindClass($class)
     {
         $colors = [
@@ -105,6 +113,10 @@ trait Tailwind
             'pink-800'      => '#9d174d',
             'pink-900'      => '#831843',
         ];
+
+        if (! is_string($class) || $class === '') {
+            return $class;
+        }
 
         return Arr::exists($colors, $class)
                 ? $colors[$class]

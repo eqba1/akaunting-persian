@@ -3,6 +3,8 @@
 namespace App\BulkActions\Sales;
 
 use App\Abstracts\BulkAction;
+use App\Models\Sale\PostalLabel;
+use App\Utilities\PostalLabels;
 use App\Models\Document\Document;
 use App\Jobs\Document\DeleteDocument;
 use App\Jobs\Common\CreateZipForDownload;
@@ -63,6 +65,19 @@ class Invoices extends BulkAction
             'type'          => 'download',
         ],
     ];
+
+    public function __construct()
+    {
+        if (PostalLabels::enabled()) {
+            $this->actions['postal_labels'] = [
+                'icon'          => 'local_shipping',
+                'name'          => 'postal_labels.download_labels',
+                'message'       => '',
+                'permission'    => 'read-sales-postal-labels',
+                'type'          => 'download',
+            ];
+        }
+    }
 
     public function edit($request)
     {
@@ -168,5 +183,14 @@ class Invoices extends BulkAction
 
         return $this->downloadPdf($selected, $class, $file_name, trans_choice('general.invoices', 2));
     }
+
+    /**
+     * One PDF with a label for each selected invoice, in the default template. The labels are not saved.
+     */
+    public function postal_labels($request)
+    {
+        $labels = $this->getSelectedRecords($request)->map(fn ($model) => PostalLabel::makeForDocument($model));
+
+        return response()->download(PostalLabels::storePdf($labels), PostalLabels::fileName($labels))->deleteFileAfterSend();
+    }
 }
-   

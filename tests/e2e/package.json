@@ -1,0 +1,13 @@
+{
+    "name": "akaunting-fa-e2e",
+    "private": true,
+    "description": "Browser end-to-end tests for akaunting-fa (Playwright). Isolated from the root build toolchain.",
+    "scripts": {
+        "test": "playwright test",
+        "report": "playwright show-report reports/html"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.63.0",
+        "pdfjs-dist": "^4.10.38"
+    }
+}

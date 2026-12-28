@@ -6,12 +6,15 @@ use Illuminate\Support\Facades\Route;
  * 'guest' middleware applied to all routes
  *
  * @see \App\Providers\Route::mapGuestRoutes
- * @see \modules\PaypalStandard\Routes\guest.php for module example
  */
 
 Route::group(['prefix' => 'auth'], function () {
     Route::get('login', 'Auth\Login@create')->name('login');
     Route::post('login', 'Auth\Login@store')->name('login.store');
+
+    // Second sign-in step; the user is not authenticated until it succeeds.
+    Route::get('two-factor', 'Auth\TwoFactorChallenge@create')->name('login.two-factor');
+    Route::post('two-factor', 'Auth\TwoFactorChallenge@store')->middleware('throttle:30,1')->name('login.two-factor.store');
 
     Route::get('forgot', 'Auth\Forgot@create')->name('forgot');
     Route::post('forgot', 'Auth\Forgot@store')->name('forgot.store');

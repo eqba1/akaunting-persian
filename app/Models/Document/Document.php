@@ -78,6 +78,7 @@ class Document extends Model
         'amount'        => 'double',
         'currency_rate' => 'double',
         'deleted_at'    => 'datetime',
+        'payment_options' => 'array',
     ];
 
     /**
@@ -176,6 +177,17 @@ class Document extends Model
     public function transactions()
     {
         return $this->hasMany('App\Models\Banking\Transaction', 'document_id');
+    }
+
+    public function payment_requests()
+    {
+        return $this->hasMany('App\Models\Document\PaymentRequest', 'document_id');
+    }
+
+    public function pending_payment_request()
+    {
+        return $this->hasOne('App\Models\Document\PaymentRequest', 'document_id')
+            ->ofMany(['id' => 'max'], fn ($query) => $query->where('status', 'pending'));
     }
 
     public function totals_sorted()
@@ -303,6 +315,9 @@ class Document extends Model
 
         $this->status          = 'draft';
         $this->document_number = app(DocumentNumber::class)->getNextNumber($type, $src->contact);
+
+        // A copy is a new draft: its payment options must be decided again before it is sent.
+        $this->payment_options = null;
     }
 
     public function getSentAtAttribute(string $value = null)
@@ -548,6 +563,14 @@ class Document extends Model
         return $amount;
     }
 
+    public function getTitleAttribute($value)
+    {
+        if (app()->getLocale() === 'fa-IR' && in_array($value, ['Invoice', 'Bill'], true)) {
+            return trans_choice($value === 'Invoice' ? 'general.invoices' : 'general.bills', 1);
+        }
+        return $value;
+    }
+
     public function getTemplatePathAttribute($value = null)
     {
         if ($value) {
@@ -558,24 +581,15 @@ class Document extends Model
         }
 
         if (! $value) {
-            // Sanitize the template identifier from settings to alphanumeric + underscores only
-            $template = preg_replace('/[^a-zA-Z0-9_]/', '', (string) setting('invoice.template')) ?: 'default';
+            // Use the invoice's selected template consistently in the screen, print and PDF.
+            $template = (string) ($this->template ?: setting('invoice.template', 'default'));
+            $template = preg_replace('/[^a-zA-Z0-9_]/', '', $template) ?: 'default';
             $value = 'sales.invoices.print_' . $template;
         }
 
-        /* The above validation ensures that $value is a safe view path. We can now check if the view exists.
-         * If the view doesn't exist, we can fall back to the default template.
-         *
-        if (! empty($value) && view()->exists($value)) {
-            return $value;
+        if (! view()->exists($value)) {
+            $value = 'sales.invoices.print_default';
         }
-
-        if (! empty($this->template) && view()->exists('sales.invoices.print_' . $this->template)) {
-            return 'sales.invoices.print_' . $this->template;
-        }
-
-        return 'sales.invoices.print_' . setting('invoice.template');
-        */
 
         return $value;
     }
@@ -705,6 +719,18 @@ class Document extends Model
                 ],
             ];
         } catch (\Exception $e) {}
+
+        if ($this->type === self::INVOICE_TYPE && \App\Utilities\PostalLabels::enabled()) {
+            $actions[] = [
+                'title' => trans('postal_labels.download'),
+                'icon' => 'local_shipping',
+                'url' => route('invoices.postal-label', $this->id),
+                'permission' => 'read-sales-postal-labels',
+                'attributes' => [
+                    'id' => 'index-line-actions-postal-label-' . $this->type . '-' . $this->id,
+                ],
+            ];
+        }
 
         if (! str_contains($this->type, 'recurring')) {
             if ($this->status != 'cancelled') {

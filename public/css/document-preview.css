@@ -1,0 +1,29 @@
+/*
+ | Admin invoice page: the document is laid out as an A4 sheet (210mm = 794px at 96dpi) and scaled
+ | down to the column width by the script next to it, so it reads like the printed invoice instead
+ | of reflowing into a narrow, oversized column. Loaded on that page only.
+ */
+
+.document-preview {
+    overflow: hidden;
+    background: #f3f4f7;
+}
+
+.document-preview__page {
+    width: 794px;
+    min-height: 1123px;
+    padding: 48px 44px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(39, 41, 54, .12);
+    box-sizing: border-box;
+    transform-origin: top left;
+}
+
+html[dir="rtl"] .document-preview__page {
+    transform-origin: top right;
+}
+
+@media print {
+    .document-preview { background: none; overflow: visible; height: auto !important; }
+    .document-preview__page { transform: none !important; box-shadow: none; min-height: 0; padding: 0; width: auto; }
+}

@@ -3,40 +3,50 @@
         {{ $dashboard->name }}
     </x-slot>
 
+    @php
+        $ashkra = \App\Utilities\Ashkra::active();
+        // These four have a fixed place at the top of the Persian dashboard; the rest follow in the user's order.
+        $overview = $widgets->filter(fn ($widget) => in_array(class_basename($widget->class), ['AccountBalance', 'CashFlow', 'Receivables', 'Payables']))
+            ->unique('class');
+    @endphp
+
     <x-slot name="title">
-        {{ $dashboard->name }}
+        {{ $ashkra ? user()->name . '، خوش برگشتی' : $dashboard->name }}
     </x-slot>
+
+    @if ($ashkra)
+        <x-slot name="info"><small class="as-page-note">{{ \App\Utilities\Ashkra::today() }}</small></x-slot>
+    @endif
+
+    @push('scripts')
+        <script type="text/javascript">
+            // Effective range, presets and calendar labels (App\Utilities\DateRange).
+            window.dashboard_date_range = @json(\App\Utilities\DateRange::picker($date_range, $date_picker_shortcuts, request()->url()));
+        </script>
+    @endpush
 
     <x-slot name="buttons">
         <!--Dashboard General Filter-->
-        <el-date-picker
-            v-model="filter_date"
-            type="daterange"
-            align="right"
-            unlink-panels
-            format="yyyy-MM-dd"
-            value-format="yyyy-MM-dd"
-            @change="onChangeFilterDate"
-            range-separator="-"
-            start-placeholder="{{ $date_picker_shortcuts[trans('general.date_range.this_year')]['start'] }}"
-            end-placeholder="{{ $date_picker_shortcuts[trans('general.date_range.this_year')]['end'] }}"
-            popper-class="dashboard-picker"
-            :picker-options="{
-                shortcuts: [
-                    @foreach ($date_picker_shortcuts as $text => $shortcut)
-                        {
-                            text: `{!! $text !!}`,
-                            onClick(picker) {
-                                const start = new Date('{{ $shortcut["start"] }}');
-                                const end = new Date('{{ $shortcut["end"] }}');
+        {{-- One picker for both calendars; values stay Gregorian Y-m-d. --}}
+        <akaunting-date-range
+            v-if="date_range"
+            ref="dateRange"
+            :value="date_range.value"
+            :presets="date_range.presets"
+            :calendar-name="date_range.calendar"
+            :months="date_range.months"
+            :weekdays="date_range.weekdays"
+            :persian-digits="date_range.persian_digits"
+            :texts="date_range.texts"
+            @apply="onApplyDateRange"
+        ></akaunting-date-range>
 
-                                picker.$emit('pick', [start, end]);
-                            }
-                        },
-                    @endforeach
-                ]
-            }">
-        </el-date-picker>
+        @if ($ashkra)
+            @include('common.dashboards.display-scale')
+            @can('read-banking-transactions')
+                <a class="as-act as-black" href="{{ route('transactions.export') }}" title="خروجی تراکنش‌ها">{{ \App\Utilities\Ashkra::icon('download') }} خروجی</a>
+            @endcan
+        @endif
     </x-slot>
 
     @section('dashboard_action')
@@ -112,7 +122,12 @@
     @endsection
 
     <x-slot name="content">
-        <div class="flex flex-col lg:flex-row justify-between items-start border-b pt-8">
+        @if ($ashkra)
+            @include('common.dashboards.overview')
+        @else
+            @include('common.dashboards.display-scale')
+        @endif
+        <div class="as-dash-tools flex flex-col lg:flex-row justify-between items-start border-b pt-8">
             <div class="flex">
                 @if ($user_dashboards->count() > 1)
                     <button type="button" id="dashboard-left" disabled="disabled" class="material-icons-outlined text-purple-200 bg-body ltr:-mr-3 rtl:-ml-3 ltr:mr-1 rtl:ml-1">chevron_left</button>
@@ -163,7 +178,7 @@
         </div>
 
         <div class="dashboard flex flex-wrap px-6 lg:-mx-12">
-            @foreach($widgets as $widget)
+            @foreach($ashkra ? $widgets->diff($overview) : $widgets as $widget)
                 @widget($widget)
             @endforeach
         </div>

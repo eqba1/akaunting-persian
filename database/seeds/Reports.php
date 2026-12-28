@@ -60,6 +60,20 @@ class Reports extends Seeder
             ],
             [
                 'company_id' => $company_id,
+                'class' => \App\Reports\BalanceSheet::class,
+                'name' => trans('reports.balance_sheet'),
+                'description' => trans('demo.reports.balance_sheet'),
+                'settings' => ['period' => 'quarterly'],
+            ],
+            [
+                'company_id' => $company_id,
+                'class' => \App\Reports\CashFlowStatement::class,
+                'name' => trans('reports.cash_flow_statement'),
+                'description' => trans('demo.reports.cash_flow'),
+                'settings' => ['period' => 'quarterly'],
+            ],
+            [
+                'company_id' => $company_id,
                 'class' => \App\Reports\TaxSummary::class,
                 'name' => trans('reports.tax_summary'),
                 'description' => trans('demo.reports.tax'),

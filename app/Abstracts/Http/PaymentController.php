@@ -3,13 +3,13 @@
 namespace App\Abstracts\Http;
 
 use App\Events\Document\PaymentReceived;
+use App\Logging\BoundedFileHandler;
 use App\Http\Requests\Portal\InvoicePayment as PaymentRequest;
 use App\Models\Document\Document;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Storage;
 use Monolog\Logger;
-use Monolog\Handler\StreamHandler;
 
 abstract class PaymentController extends BaseController
 {
@@ -162,7 +162,12 @@ abstract class PaymentController extends BaseController
     public function getLogger()
     {
         $log = new Logger($this->alias);
-        $log->pushHandler(new StreamHandler(Storage::path('logs/' . $this->alias . '.log')), Logger::INFO);
+        $log->pushHandler(new BoundedFileHandler(
+            Storage::path('logs/' . $this->alias . '.log'),
+            config('logging.channels.bounded.with.maxBytes', BoundedFileHandler::MAX_BYTES),
+            config('logging.channels.bounded.with.maxFiles', BoundedFileHandler::MAX_ARCHIVES),
+            Logger::INFO
+        ));
 
         return $log;
     }

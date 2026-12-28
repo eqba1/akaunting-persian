@@ -1,24 +1,31 @@
-<div id="widget-{{ $class->model->id }}" class="{{ $class->model->settings->width }} my-8">
+<div id="widget-{{ $class->model->id }}" class="as-due {{ $class->model->settings->width }} my-8">
     @include($class->views['header'], ['header_class' => 'border-b-0'])
 
-    <div class="my-3 text-black-400 text-sm">
-        {{ $grand_total_text }}: <span class="font-bold">{{ $totals['grand'] }}</span>
+    @if (\App\Utilities\Ashkra::active())
+        <a class="as-due-total" href="{{ route(class_basename($class) === 'Receivables' ? 'invoices.index' : 'bills.index') }}" title="{{ $grand_total_text }}">
+            <strong>{{ \App\Utilities\Ashkra::money(\App\Utilities\DisplayScale::format($totals['grand'])) }}</strong>
+            <small>{{ \App\Utilities\Jalali::toPersianDigits((string) $count) }} سند {{ \App\Utilities\Ashkra::icon('chevron-left', 16) }}</small>
+        </a>
+    @endif
+
+    <div class="as-hide my-3 text-black-400 text-sm">
+        {{ $grand_total_text }}: <span class="font-bold">{{ \App\Utilities\DisplayScale::format($totals['grand']) }}</span>
     </div>
 
-    <div class="my-3" aria-hidden="true">
+    <div class="as-hide my-3" aria-hidden="true">
         <div @class(['h-3', 'rounded-md', 'bg-red-300' => $has_progress, 'bg-gray-300' => ! $has_progress])>
             <div @class(['h-3', 'rounded-md', 'bg-orange-300' => $has_progress, 'bg-gray-300' => ! $has_progress]) style="width: {{ $progress }}%;"></div>
         </div>
     </div>
 
-    <div class="flex">
+    <div class="as-due-parts flex">
         <div class="ltr:mr-4 rtl:ml-4">
             <span @class(['flex', 'text-sm', 'text-orange' => $has_progress, 'text-black' => ! $has_progress])>
                 {{ trans('general.open') }}
             </span>
 
             <div class="flex items-center text-black-400 font-medium">
-                {{ $totals['open'] }}
+                {{ \App\Utilities\DisplayScale::format($totals['open']) }}
             </div>
         </div>
 
@@ -29,7 +36,7 @@
 
             <button id="dashboard-widget-{{ strtolower(class_basename($class)) }}-overdue" type="button" class="flex items-center text-black-400 font-medium group" data-dropdown-toggle="widgets-list-{{ $class->model->id }}">
                 <x-button.hover color="to-black-400" group-hover>
-                    {{ $totals['overdue'] }}
+                    {{ \App\Utilities\DisplayScale::format($totals['overdue']) }}
                 </x-button.hover>
 
                 <div class="relative flex">
@@ -44,7 +51,7 @@
                                     </div>
 
                                     <div class="ltr:pl-10 rtl:pr-10 text-sm">
-                                        {{ $amount }}
+                                        {{ \App\Utilities\DisplayScale::format($amount) }}
                                     </div>
                                 </div>
                             </div>

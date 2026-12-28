@@ -7,6 +7,7 @@ use App\Abstracts\View\Component;
 use App\Models\Common\Media;
 use App\Models\Setting\Currency;
 use App\Traits\Modules;
+use Illuminate\Support\Str;
 
 class Scripts extends Component
 {
@@ -38,20 +39,72 @@ class Scripts extends Component
         // Prepare codes
         $this->currency_codes = $this->getCurrencyCodes();
 
-        $this->modules = $this->getFeaturedModules([
-            'query' => [
-                'limit' => 5
-            ]
-        ]);
+        $this->modules = config('marketplace.enabled', false)
+            ? $this->localizeFeaturedModules($this->getFeaturedModules([
+                'query' => [
+                    'limit' => 5
+                ]
+            ]))
+            : (object) ['data' => []];
 
         return view('components.layouts.wizard.scripts');
+    }
+
+    /**
+     * Marketplace titles and descriptions are remote content and may arrive only in English.
+     * Keep their identity, links and media intact while localising the known onboarding cards.
+     */
+    protected function localizeFeaturedModules($modules)
+    {
+        if (app()->getLocale() !== 'fa-IR' || ! is_object($modules) || ! isset($modules->data) || ! is_array($modules->data)) {
+            return $modules;
+        }
+
+        $translations = trans('modules.wizard_featured');
+
+        if (! is_array($translations)) {
+            return $modules;
+        }
+
+        $localized = clone $modules;
+        $localized->data = [];
+
+        foreach ($modules->data as $index => $module) {
+            if (! is_object($module)) {
+                $localized->data[$index] = $module;
+
+                continue;
+            }
+
+            $module = clone $module;
+
+            $keys = array_filter([
+                Str::slug((string) ($module->slug ?? '')),
+                Str::slug((string) ($module->alias ?? '')),
+                Str::slug((string) ($module->name ?? '')),
+            ]);
+
+            foreach ($keys as $key) {
+                if (! isset($translations[$key])) {
+                    continue;
+                }
+
+                $module->name = $translations[$key]['name'];
+                $module->description = $translations[$key]['description'];
+
+                break;
+            }
+
+            $localized->data[$index] = $module;
+        }
+
+        return $localized;
     }
 
     protected function getCompany()
     {
         $company = company();
 
-        $company->api_key = setting('apps.api_key');
         $company->financial_start = setting('localisation.financial_start');
 
         $logo_id = setting('company.logo');
@@ -77,9 +130,7 @@ class Scripts extends Component
         return [
             'company' => [
                 'title' => trans_choice('general.companies', 1),
-                'api_key' => trans('modules.api_key'),
                 'form_enter' => trans('general.form.enter'),
-                'get_api_key' => trans('modules.get_api_key'),
                 'tax_number' => trans('general.tax_number'),
                 'financial_start' => trans('settings.localisation.financial_start'),
                 'address' => trans('settings.company.address'),
@@ -121,7 +172,7 @@ class Scripts extends Component
 
             'finish' => [
                 'title' => trans('modules.ready'),
-                'recommended_apps' => trans('modules.recommended_apps'),
+                'recommended_apps' => config('marketplace.enabled', false) ? trans('modules.recommended_apps') : '',
                 'no_apps' =>  trans('modules.no_apps'),
                 'developer' => trans('modules.developer'),
                 'from' => trans('general.from'),

@@ -8,6 +8,7 @@ use App\Models\Common\Widget;
 use App\Jobs\Common\CreateWidget;
 use App\Jobs\Common\DeleteWidget;
 use App\Jobs\Common\UpdateWidget;
+use App\Utilities\DateRange;
 use App\Utilities\Widgets as Utility;
 
 class Widgets extends Controller
@@ -201,6 +202,16 @@ class Widgets extends Controller
         // Subclasses can extend $allowed_methods for their own safe, read-only methods.
         if (! in_array($method, $widget->allowed_methods)) {
             abort(403);
+        }
+
+        [$range_state] = DateRange::fromRequest($request);
+
+        if ($range_state === DateRange::STATE_INVALID) {
+            return response()->json([
+                'success' => false,
+                'error' => true,
+                'message' => trans('date_range.invalid'),
+            ], 422);
         }
 
         $response = $widget->{$method}($request);

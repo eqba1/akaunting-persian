@@ -3,6 +3,8 @@
 namespace App\BulkActions\Sales;
 
 use App\Abstracts\BulkAction;
+use App\Models\Sale\PostalLabel;
+use App\Utilities\PostalLabels;
 use App\Exports\Sales\Customers\Customers as Export;
 use App\Jobs\Common\UpdateContact;
 use App\Models\Common\Contact;
@@ -53,6 +55,19 @@ class Customers extends BulkAction
         ],
     ];
 
+    public function __construct()
+    {
+        if (PostalLabels::enabled()) {
+            $this->actions['postal_labels'] = [
+                'icon'          => 'local_shipping',
+                'name'          => 'postal_labels.download_labels',
+                'message'       => '',
+                'permission'    => 'read-sales-postal-labels',
+                'type'          => 'download',
+            ];
+        }
+    }
+
     public function edit($request)
     {
         $selected = $this->getSelectedInput($request);
@@ -93,5 +108,15 @@ class Customers extends BulkAction
         $selected = $this->getSelectedInput($request);
 
         return $this->exportExcel(new Export($selected), trans_choice('general.customers', 2));
+    }
+
+    /**
+     * One PDF with a label for each selected customer, in the default template. The labels are not saved.
+     */
+    public function postal_labels($request)
+    {
+        $labels = $this->getSelectedRecords($request)->map(fn ($model) => PostalLabel::makeForContact($model));
+
+        return response()->download(PostalLabels::storePdf($labels), PostalLabels::fileName($labels))->deleteFileAfterSend();
     }
 }

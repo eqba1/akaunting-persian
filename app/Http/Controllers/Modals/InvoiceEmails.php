@@ -28,6 +28,16 @@ class InvoiceEmails extends Controller
 
     public function create(Document $invoice): JsonResponse
     {
+        if (\App\Utilities\InvoicePaymentOptions::sendBlocked($invoice)) {
+            return response()->json([
+                'success' => false,
+                'error' => true,
+                'message' => trans('invoice_payments.admin.send_blocked'),
+                'data' => null,
+                'redirect' => null,
+            ]);
+        }
+
         $contacts = $invoice->contact->withPersons();
 
         $notification = new Notification($invoice, 'invoice_new_customer', true);
@@ -59,6 +69,18 @@ class InvoiceEmails extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $invoice = Document::find($request->get('document_id'));
+
+        if ($invoice && \App\Utilities\InvoicePaymentOptions::sendBlocked($invoice)) {
+            return response()->json([
+                'success' => false,
+                'error' => true,
+                'message' => trans('invoice_payments.admin.send_blocked'),
+                'data' => null,
+                'redirect' => null,
+            ]);
+        }
+
         $response = $this->sendEmail(new SendDocumentAsCustomMail($request, 'invoice_new_customer'));
 
         if ($response['success']) {

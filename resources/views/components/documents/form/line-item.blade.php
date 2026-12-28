@@ -9,9 +9,9 @@
                 <colgroup>
                     <col class="small-col" style="width: 24px;">
                     <col class="small-col" style="width: 20%;">
-                    <col class="small-col description-col" style="width: 30%;">
+                    <col class="small-col description-col" style="width: 27%;">
                     <col class="small-col" style="width: 12%;">
-                    <col class="small-col" style="width: 15%;">
+                    <col class="small-col" style="width: 18%;">
                     <col class="small-col amount-col" style="width: 20%;">
                     <col class="small-col" style="width: 24px;">
                 </colgroup>
@@ -237,7 +237,7 @@
 
                                         <input type="number"
                                             min="0"
-                                            placeholder="Discount"
+                                            placeholder="{{ trans('invoices.discount') }}"
                                             class="w-full text-sm px-3 py-2.5 mt-0 text-center rounded-lg border border-light-gray text-black placeholder-light-gray bg-white disabled:bg-gray-200 focus:outline-none focus:ring-transparent focus:border-purple"
                                             :name="'items.' + index + '.discount'"
                                             autocomplete="off"

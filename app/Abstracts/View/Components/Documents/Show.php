@@ -1019,8 +1019,9 @@ abstract class Show extends Component
             return $backgroundColor;
         }
 
-        if (! empty($this->document) && $this->document->color !== '') {
-            return $this->getHexCodeOfTailwindClass($this->document->color);
+        // documents.color is NULL for documents created without a colour (API, imports, recurring copies)
+        if (! empty($this->document) && ! empty($this->document->color)) {
+            return $this->getDocumentColor($this->document->color);
         }
 
         // checking setting color
@@ -1037,10 +1038,10 @@ abstract class Show extends Component
 
         // set default color
         if (empty($backgroundColor)) {
-            $backgroundColor = '#55588b';
+            $backgroundColor = '#047b54';
         }
 
-        return $this->getHexCodeOfTailwindClass($backgroundColor);
+        return $this->getDocumentColor($backgroundColor);
     }
 
     protected function getTextDocumentTitle($type, $textDocumentTitle)

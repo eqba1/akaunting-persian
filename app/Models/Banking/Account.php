@@ -12,6 +12,11 @@ class Account extends Model
 {
     use Cloneable, HasFactory, Transactions;
 
+    public function getNameAttribute($value)
+    {
+        return \App\Utilities\PersianLabels::seeded($value, ['demo.accounts.cash']);
+    }
+
     protected $table = 'accounts';
 
     /**

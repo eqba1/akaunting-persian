@@ -77,6 +77,8 @@ class Register extends Controller
 
         $this->guard()->login($user);
 
+        app(\App\Utilities\TwoFactor::class)->markAuthenticated(request()->session());
+
         $message = trans('messages.success.connected', ['type' => trans_choice('general.users', 1)]);
 
         flash($message)->success();

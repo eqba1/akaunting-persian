@@ -281,7 +281,8 @@ return [
 
             'routes' => [
                 'only' => [], // i.e. 'contact'
-                'except' => [], // i.e. 'admin/*'
+                // MCP messages carry URLs by design (client info, icons, websites); inputs there are validated by the tools.
+                'except' => ['mcp', 'mcp/*'],
             ],
 
             'inputs' => [

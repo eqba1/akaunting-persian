@@ -1,6 +1,6 @@
 <template>
     <div>
-        <nav aria-label="Progress">
+        <nav :aria-label="$text('مراحل', 'Progress')">
             <ol role="list" class="flex mb-10">
                 <li class="w-1/3">
                     <span class="ltr:pr-6 rtl:pl-6 flex flex-col">
@@ -8,7 +8,7 @@
                                class="w-full h-1 bg-gray-300 rounded-xl text-transparent"
                               :class="[{ 'bg-purple': active_state >= 0 }]"
                         >
-                            Text
+                            &nbsp;
                         </span>
 
                         <span
@@ -26,7 +26,7 @@
                             class="w-full h-1 bg-gray-300 rounded-xl text-transparent"
                             :class="[{ 'bg-purple': active_state >= 1 }]"
                         >
-                            Text
+                            &nbsp;
                         </span>
 
                         <span
@@ -43,9 +43,7 @@
                         <span
                             :class="[{'bg-purple': active_state == 2}]"
                             class="w-full h-1 bg-gray-300 rounded-xl text-transparent"
-                        >
-                            Text
-                        </span>
+                        >&nbsp;</span>
 
                         <span
                             class="text-sm font-normal mt-2"

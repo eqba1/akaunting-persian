@@ -13,11 +13,21 @@
     <x-slot name="body">
         @stack('timeline_send_body_start')
 
+        @php $sendBlocked = \App\Utilities\InvoicePaymentOptions::sendBlocked($document); @endphp
+
+        @if ($sendBlocked)
+            <p class="mb-3 text-sm text-orange-700" role="status" data-testid="send-blocked">{{ trans('invoice_payments.admin.send_blocked') }}</p>
+        @endif
+
         <div class="flex flex-wrap space-x-3 rtl:space-x-reverse">
             @stack('timeline_send_body_button_email_start')
 
             @if (! $hideEmail)
-                @if ($document->contact->has_email)
+                @if ($sendBlocked)
+                    <x-button kind="disabled" disabled="disabled">
+                        {{ trans($textEmail) }}
+                    </x-button>
+                @elseif ($document->contact->has_email)
                     @if ($document->status != 'cancelled')
                         <x-button id="show-slider-actions-send-email-{{ $document->type }}" kind="secondary" @click="onSendEmail('{{ route($emailRoute, $document->id) }}')">
                             {{ trans($textEmail) }}
@@ -40,7 +50,7 @@
 
             @if (! $hideMarkSent)
                 @can($permissionUpdate)
-                    @if ($document->status == 'draft')
+                    @if ($document->status == 'draft' && ! $sendBlocked)
                         <x-link id="show-slider-actions-mark-sent-{{ $document->type }}" href="{{ route($markSentRoute, $document->id) }}" @click="e => e.target.classList.add('disabled')">
                             <x-link.loading>
                                 {{ trans($textMarkSent) }}
@@ -57,7 +67,11 @@
             @stack('timeline_send_body_button_cancelled_start')
 
             @if (! $hideShare)
-                @if ($document->status != 'cancelled')
+                @if ($sendBlocked)
+                    <x-button kind="disabled" disabled="disabled">
+                        {{ trans('general.share_link') }}
+                    </x-button>
+                @elseif ($document->status != 'cancelled')
                     <x-button id="show-slider-actions-share-link-{{ $document->type }}" @click="onShareLink('{{ route($shareRoute, $document->id) }}')">
                         {{ trans('general.share_link') }}
                     </x-button>

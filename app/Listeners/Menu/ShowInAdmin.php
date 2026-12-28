@@ -3,6 +3,8 @@
 namespace App\Listeners\Menu;
 
 use App\Traits\Permissions;
+use App\Utilities\Ashkra;
+use App\Utilities\PostalLabels;
 use App\Events\Menu\AdminCreated as Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -22,6 +24,12 @@ class ShowInAdmin
         $menu = $event->menu;
 
         $attr = ['icon' => ''];
+
+        // Section labels of the Persian sidebar
+        if (Ashkra::active()) {
+            $menu->addHeader('منوی اصلی', 5);
+            $menu->addHeader('امور مالی', 45);
+        }
 
         // Dashboards
         $title = trim(trans_choice('general.dashboards', 1));
@@ -43,6 +51,11 @@ class ShowInAdmin
                 $title = trim(trans_choice('general.invoices', 2));
                 if ($this->canAccessMenuItem($title, 'read-sales-invoices')) {
                     $sub->route('invoices.index', $title, [], 10, $attr);
+                }
+
+                $title = trim(trans_choice('postal_labels.postal_labels', 2));
+                if (PostalLabels::enabled() && $this->canAccessMenuItem($title, 'read-sales-postal-labels')) {
+                    $sub->route('postal-labels.index', $title, [], 15, $attr);
                 }
 
                 $title = trim(trans_choice('general.customers', 2));
@@ -109,11 +122,13 @@ class ShowInAdmin
             $menu->route('reports.index', $title, [], 60, ['icon' => 'donut_small']);
         }
 
-        // Apps
-        $title = trim(trans_choice('general.modules', 2));
-        if ($this->canAccessMenuItem($title, 'read-modules-home')) {
-            $active = (Str::contains(Route::currentRouteName(), 'apps')) ? true : false;
-            $menu->route('apps.home.index', $title, [], 80, ['icon' => 'rocket_launch', 'active' => $active]);
+        // Apps marketplace (disabled in this distribution).
+        if (config('marketplace.enabled', false)) {
+            $title = trim(trans_choice('general.modules', 2));
+            if ($this->canAccessMenuItem($title, 'read-modules-home')) {
+                $active = (Str::contains(Route::currentRouteName(), 'apps')) ? true : false;
+                $menu->route('apps.home.index', $title, [], 80, ['icon' => 'rocket_launch', 'active' => $active]);
+            }
         }
     }
 }

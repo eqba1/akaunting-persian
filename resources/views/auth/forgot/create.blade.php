@@ -30,6 +30,9 @@
                     name="email"
                     label="{{ trans('general.email') }}"
                     placeholder="{{ trans('general.email') }}"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    spellcheck="false"
                     form-group-class="sm:col-span-6"
                     input-group-class="input-group-alternative"
                 />

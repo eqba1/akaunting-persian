@@ -470,7 +470,7 @@ abstract class Form extends Component
             return $currencies;
         }
 
-        return Currency::enabled()->pluck('name', 'code');
+        return Currency::enabled()->get(['name', 'code'])->pluck('name', 'code');
     }
 
     protected function getCurrency($document, $currency, $currency_code)
@@ -1369,8 +1369,9 @@ abstract class Form extends Component
             return $backgroundColor;
         }
 
-        if (! empty($this->document) && $this->document->color !== '') {
-            return $this->getHexCodeOfTailwindClass($this->document->color);
+        // documents.color is NULL for documents created without a colour (API, imports, recurring copies)
+        if (! empty($this->document) && ! empty($this->document->color)) {
+            return $this->getDocumentColor($this->document->color);
         }
 
         // checking setting color
@@ -1387,9 +1388,9 @@ abstract class Form extends Component
 
         // set default color
         if (empty($backgroundColor)) {
-            $backgroundColor = '#55588b';
+            $backgroundColor = '#047b54';
         }
 
-        return $this->getHexCodeOfTailwindClass($backgroundColor);
+        return $this->getDocumentColor($backgroundColor);
     }
 }

@@ -31,7 +31,7 @@
                         <div class="sm:col-span-2 rounded-lg cursor-pointer text-center py-2 px-2">
                             <label class="cursor-pointer">
                                 <div @click="form.template='default'" class="flex flex-col items-center">
-                                    <img src="{{ asset('public/img/invoice_templates/default.png') }}" class="h-60 my-3" alt="Default" />
+                                    <img src="{{ asset('public/img/invoice_templates/default.png') }}" class="h-60 my-3" alt="{{ trans('settings.invoice.default') }}" />
 
                                     <div class="flex items-center space-x-2 rtl:space-x-reverse">
                                         <input type="radio" name="template" value="default" v-model="form._template">
@@ -44,7 +44,7 @@
                         <div class="sm:col-span-2 rounded-lg cursor-pointer text-center py-2 px-2">
                             <label class="cursor-pointer">
                                 <div @click="form.template='classic'" class="flex flex-col items-center">
-                                    <img src="{{ asset('public/img/invoice_templates/classic.png') }}" class="h-60 my-3" alt="Classic" />
+                                    <img src="{{ asset('public/img/invoice_templates/classic.png') }}" class="h-60 my-3" alt="{{ trans('settings.invoice.classic') }}" />
 
                                     <div class="flex items-center space-x-2 rtl:space-x-reverse">
                                         <input type="radio" name="template" value="classic" v-model="form._template">
@@ -57,7 +57,7 @@
                         <div class="sm:col-span-2 rounded-lg cursor-pointer text-center py-2 px-2">
                             <label class="cursor-pointer">
                                 <div @click="form.template='modern'" class="flex flex-col items-center">
-                                    <img src="{{ asset('public/img/invoice_templates/modern.png') }}" class="h-60 my-3" alt="Modern" />
+                                    <img src="{{ asset('public/img/invoice_templates/modern.png') }}" class="h-60 my-3" alt="{{ trans('settings.invoice.modern') }}" />
 
                                     <div class="flex items-center space-x-2 rtl:space-x-reverse">
                                         <input type="radio" name="template" value="modern" v-model="form._template">
@@ -67,7 +67,20 @@
                             </label>
                         </div>
 
-                        <x-form.group.color name="color" label="{{ trans('general.color') }}" :value="setting('invoice.color')" />
+                        <div class="sm:col-span-2 rounded-lg cursor-pointer text-center py-2 px-2">
+                            <label class="cursor-pointer">
+                                <div @click="form.template='shop'" class="flex flex-col items-center">
+                                    <img src="{{ asset('public/img/invoice_templates/shop.png') }}" class="h-60 my-3" alt="{{ trans('shop_invoice.template') }}" />
+
+                                    <div class="flex items-center space-x-2 rtl:space-x-reverse">
+                                        <input type="radio" name="template" value="shop" v-model="form._template">
+                                        <span> {{ trans('shop_invoice.template') }} </span>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <x-form.group.color name="color" label="{{ trans('general.color') }}" :value="(new class { use \App\Traits\Tailwind; })->getDocumentColor(setting('invoice.color'))" />
                     </x-slot>
                 </x-form.section>
 
@@ -155,6 +168,8 @@
                 <x-form.input.hidden name="_prefix" value="invoice" />
                 <x-form.input.hidden name="message_name_or_description_required" :value="trans('invoices.messages.name_or_description_required', ['name' => trans('general.name'), 'description' => trans('general.description')])" />
             </x-form>
+
+            @includeIf('invoice-numbers::settings.inline')
         </x-form.container>
     </x-slot>
 

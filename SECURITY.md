@@ -1,19 +1,8 @@
-# Security Policy
+# Security policy
 
-**PLEASE DON'T DISCLOSE SECURITY-RELATED ISSUES PUBLICLY, [SEE BELOW](#reporting-a-vulnerability).**
+This is an unofficial Persian edition of Akaunting. Please do not open a public issue for a security problem.
 
-## Supported Versions
+- **In this edition** (Persian interface, cheques, card-to-card, SMS, invoice link): use "Report a vulnerability" on the Security tab of this repository.
+- **In Akaunting itself:** follow [Akaunting's security policy](https://github.com/akaunting/akaunting/security/policy).
 
-Feel free to report security issues based on the following chart.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.2.x   | :x:                |
-| 1.3.x   | :x:                |
-| 2.0.x   | :x:                |
-| 2.1.x   | :x: |
-| 3.0.x   | :white_check_mark: |
-
-## Reporting a Vulnerability
-
-If you discover any security related issues, please email security@akaunting.com instead of using the issue tracker. Ömer Çitak ([om3rcitak](https://github.com/om3rcitak)) is responsible of our security.
+Only the latest commit of the default branch gets fixes.

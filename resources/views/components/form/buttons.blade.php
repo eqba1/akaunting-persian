@@ -1,7 +1,7 @@
 @stack('save_buttons_start')
     <div
         @class([
-            'flex items-center justify-end',
+            'as-form-buttons flex items-center justify-end',
             $groupClass,
         ])
     >

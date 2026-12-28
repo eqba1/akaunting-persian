@@ -14,6 +14,10 @@ trait Cloud
             return route('roles.roles.index');
         }
 
+        if (! config('marketplace.enabled', false)) {
+            return route('users.index');
+        }
+
         return route('apps.app.show', [
             'alias'         => 'roles',
             'utm_source'    => $location,
@@ -26,6 +30,10 @@ trait Cloud
     {
         if ($this->moduleIsEnabled('bank-feeds')) {
             return route('bank-feeds.bank-connections.index');
+        }
+
+        if (! config('marketplace.enabled', false)) {
+            return '';
         }
 
         return route('apps.app.show', [

@@ -6,7 +6,7 @@
             <div class="grid sm:grid-cols-6 gap-x-8 gap-y-6 my-3.5 mt-0">
                 <div class="sm:col-span-6 required">
                     <label for="company_name" class="text-black text-sm font-medium">
-                        Company Name
+                        {{ $text('نام شرکت', 'Company Name') }}
                     </label>
 
                     <span class="text-red ltr:ml-1 rtl:mr-1">*</span>
@@ -28,7 +28,7 @@
 
                 <div class="sm:col-span-6 required">
                     <label for="company_email" class="text-black text-sm font-medium">
-                        Company Email
+                        {{ $text('ایمیل شرکت', 'Company Email') }}
                     </label>
 
                     <span class="text-red ltr:ml-1 rtl:mr-1">*</span>
@@ -50,7 +50,7 @@
 
                 <div class="sm:col-span-6 required">
                     <label for="user_email" class="text-black text-sm font-medium">
-                        Admin Email
+                        {{ $text('ایمیل مدیر', 'Admin Email') }}
                     </label>
 
                     <span class="text-red ltr:ml-1 rtl:mr-1">*</span>
@@ -72,7 +72,7 @@
 
                 <div class="sm:col-span-6 required">
                     <label for="user_password" class="text-black text-sm font-medium">
-                        Admin Password
+                        {{ $text('گذرواژهٔ مدیر', 'Admin Password') }}
                     </label>
 
                     <span class="text-red ltr:ml-1 rtl:mr-1">*</span>
@@ -130,7 +130,7 @@
                         <i v-if="form.loading" class="animate-submit delay-[0.28s] absolute w-2 h-2 rounded-full left-0 right-0 -top-3.5 m-auto before:absolute before:w-2 before:h-2 before:rounded-full before:animate-submit before:delay-[0.14s] after:absolute after:w-2 after:h-2 after:rounded-full after:animate-submit before:-left-3.5 after:-right-3.5 after:delay-[0.42s]"></i>
 
                         <span :class="[{'opacity-0': form.loading}]">
-                            Next
+                            {{ $text('بعدی', 'Next') }}
                         </span>
                     </button>
                 </div>

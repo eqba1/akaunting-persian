@@ -4,7 +4,7 @@ return [
 
     'defaults' => [
 
-        'currency'  => env('MONEY_DEFAULTS_CURRENCY', 'USD'),
+        'currency'  => env('MONEY_DEFAULTS_CURRENCY', 'IRT'),
 
         'convert'   => env('MONEY_DEFAULTS_CONVERT', true),
 
@@ -727,13 +727,34 @@ return [
             'thousands_separator' => ',',
         ],
 
+        /*
+         | The Rial has no circulating subdivision, so amounts are whole numbers
+         | and the symbol follows the amount as it does in written Persian.
+         */
         'IRR' => [
             'name'                => 'Iranian Rial',
             'code'                => 364,
-            'precision'           => 2,
-            'subunit'             => 100,
-            'symbol'              => '﷼',
-            'symbol_first'        => true,
+            'precision'           => 0,
+            'subunit'             => 1,
+            'symbol'              => 'ریال',
+            'symbol_first'        => false,
+            'decimal_mark'        => '.',
+            'thousands_separator' => ',',
+        ],
+
+        /*
+         | The Toman is not an ISO currency, but it is what prices are actually
+         | quoted in: one Toman is ten Rial. It is registered here so it can be
+         | selected like any other currency; the ten-to-one relationship is a
+         | normal exchange rate on the company's currency row, not special code.
+         */
+        'IRT' => [
+            'name'                => 'Iranian Toman',
+            'code'                => 364,
+            'precision'           => 0,
+            'subunit'             => 1,
+            'symbol'              => 'تومان',
+            'symbol_first'        => false,
             'decimal_mark'        => '.',
             'thousands_separator' => ',',
         ],

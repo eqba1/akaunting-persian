@@ -28,6 +28,7 @@ class UpdateCurrency extends Job implements ShouldUpdate
             if ($this->request->get('default_currency')) {
                 setting()->set('default.currency', $this->request->get('code'));
                 setting()->save();
+                \App\Utilities\Toman::syncRates((int) $this->model->company_id, (string) $this->model->code);
             }
         });
 

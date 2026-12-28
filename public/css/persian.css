@@ -1,0 +1,47 @@
+/*
+ | Persian typography overrides.
+ |
+ | Loaded after app.css so Vazirmatn wins over the compiled Quicksand rules.
+ | The same change is made at source in resources/assets/sass/app.css and
+ | presets.js, so a future asset rebuild produces the identical result and this
+ | file simply becomes redundant rather than conflicting.
+ */
+
+:root {
+    --font-persian: "Vazirmatn", "Quicksand", system-ui, sans-serif;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+.el-input__inner,
+.el-select-dropdown__item,
+.flatpickr-calendar {
+    font-family: var(--font-persian);
+}
+
+/* Material Icons must keep their own ligature font. */
+.material-icons,
+.material-icons-outlined,
+.material-icons-round,
+.material-icons-sharp {
+    font-family: "Material Icons" !important;
+}
+
+html[dir="rtl"] body {
+    /* Persian glyphs sit taller than Latin ones at the same size. */
+    line-height: 1.75;
+}
+
+/* Persian and Arabic digits render narrow in tabular contexts; keep columns aligned. */
+html[dir="rtl"] table td,
+html[dir="rtl"] table th {
+    font-variant-numeric: tabular-nums;
+}
+
+/* The rich-text editor sets Quicksand with !important. */
+.ql-container {
+    font-family: var(--font-persian) !important;
+}

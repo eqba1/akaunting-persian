@@ -69,6 +69,10 @@ mix
     .js('resources/assets/js/views/settings/currencies.js', 'public/js/settings/currencies.min.js')
     .js('resources/assets/js/views/settings/settings.js', 'public/js/settings/settings.min.js')
     .js('resources/assets/js/views/settings/taxes.js', 'public/js/settings/taxes.min.js')
+    .js('resources/assets/js/views/settings/api-keys.js', 'public/js/settings/api-keys.min.js')
+
+    // Sales
+    .js('resources/assets/js/views/sales/postal-labels.js', 'public/js/sales/postal-labels.min.js')
 
     .vue()
 

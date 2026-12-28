@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Events\Common\DatesFormating;
+use App\Utilities\Jalali;
 use Closure;
 use Date;
 
@@ -40,6 +41,13 @@ class DateFormat
 
                 if (empty($date)) {
                     continue;
+                }
+
+                // A date typed on the Jalali calendar is converted here, at the
+                // edge, so everything downstream — validation, models, the
+                // database — keeps working purely in Gregorian.
+                if (Jalali::isActive() && is_string($date)) {
+                    $date = Jalali::toGregorian($date, 'Y-m-d H:i:s') ?? $date;
                 }
 
                 if (Date::parse($date)->format('H:i:s') == '00:00:00') {

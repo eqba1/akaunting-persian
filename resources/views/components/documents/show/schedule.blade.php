@@ -13,7 +13,7 @@
             @stack('timeline_schedule_body_description_start')
 
             @if ($document->recurring && ($next = $document->recurring->getNextRecurring()))
-                {{ trans('recurring.next_date', ['date' => $next->format(company_date_format())]) }}
+                {{ trans('recurring.next_date', ['date' => company_date($next)]) }}
                 <br>
                 @if (($document->recurring->limit_by == 'count'))
                     @if ($document->recurring->limit_count == 0)

@@ -66,9 +66,9 @@ class ShowInNotifications
             }
         }
 
-        // New app notifications
-        $new_apps = $this->getNotifications('new-apps');
-         $read_notifications = (array) setting('notifications.' . user()->id, []);
+        // New marketplace app notifications are omitted when the marketplace is disabled.
+        $new_apps = config('marketplace.enabled', false) ? $this->getNotifications('new-apps') : [];
+        $read_notifications = (array) setting('notifications.' . user()->id, []);
 
         foreach ($new_apps as $key => $new_app) {
             if (! empty($read_notifications[$new_app->alias])) {

@@ -10,7 +10,7 @@
     ></x-slot>
 
     <x-slot name="content">
-        <div class="card">
+        <div class="as-import card">
             <x-form id="import" :route="$form_params['route']" :url="$form_params['url']">
                 <div class="flex flex-col lg:flex-row">
                     <div class="hidden lg:flex w-4/12 ltr:-ml-10 rtl:-mr-10 ltr:mr-10 rtl:ml-10">

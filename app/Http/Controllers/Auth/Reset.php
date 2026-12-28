@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Utilities\TwoFactor;
+
 use App\Abstracts\Http\Controller;
 use Illuminate\Foundation\Auth\ResetsPasswords;
 use Illuminate\Http\Request as BaseRequest;
@@ -11,6 +13,9 @@ use Illuminate\Support\Str;
 
 class Reset extends Controller
 {
+    /** Set when a reset account still has to pass the second factor. */
+    protected bool $two_factor_pending = false;
+
     use ResetsPasswords;
 
     /**
@@ -77,7 +82,25 @@ class Reset extends Controller
             'remember_token' => Str::random(60),
         ])->save();
 
+        $two_factor = app(TwoFactor::class);
+
+        // A new password ends every other session and remembered device of the account.
+        $two_factor->revokeSessions($user, 'password_reset');
+
+        if ($two_factor->isEnabled($user)) {
+            // Resetting proves control of the e-mail and sets the password; the second factor is still required.
+            request()->session()->regenerate();
+
+            $two_factor->startChallenge(request()->session(), $user, false);
+
+            $this->two_factor_pending = true;
+
+            return;
+        }
+
         $this->guard()->login($user);
+
+        $two_factor->markAuthenticated(request()->session());
     }
 
     /**
@@ -89,6 +112,19 @@ class Reset extends Controller
      */
     protected function sendResetResponse($response)
     {
+        if ($this->two_factor_pending) {
+            flash(trans('two_factor.messages.password_reset'))->info();
+
+            return response()->json([
+                'status' => null,
+                'success' => true,
+                'error' => false,
+                'message' => trans('two_factor.messages.password_reset'),
+                'data' => null,
+                'redirect' => route('login.two-factor'),
+            ]);
+        }
+
         $user = user();
 
         $company = $user::withoutEvents(function () use ($user) {

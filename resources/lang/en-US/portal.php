@@ -8,6 +8,8 @@ return [
     'payment_received'      => 'Payment received, thank you!',
     'create_your_invoice'   => 'Now create your own invoice — it\'s free',
     'get_started'           => 'Get started for free',
+    'no_invoices'           => 'No invoices have been issued to you yet.',
+    'no_payments'           => 'No payments have been recorded yet.',
     'billing_address'       => 'Billing Address',
     'see_all_details'       => 'See all account details',
     'all_payments'          => 'Log in to view all payments',

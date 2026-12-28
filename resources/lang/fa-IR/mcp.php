@@ -1,0 +1,88 @@
+<?php
+
+return [
+
+    'name'                  => 'MCP',
+    'title'                 => 'اتصال هوش مصنوعی (MCP)',
+    'description'           => 'به دستیارهای هوش مصنوعی مثل Claude، ChatGPT یا Cursor اجازه دهید از طریق پروتکل MCP با این شرکت کار کنند.',
+    'search_keywords'       => 'mcp, هوش مصنوعی, ai, claude, chatgpt, cursor, دستیار, اتصال, لاگ, گزارش درخواست',
+    'enabled'               => 'اجازه اتصال هوش مصنوعی (MCP)',
+    'endpoint'              => 'آدرس سرور',
+    'groups_title'          => 'ابزارهای در دسترس',
+    'tools_count'           => ':count ابزار',
+    'requests'              => 'درخواست MCP|درخواست‌های MCP',
+    'request_log'           => 'گزارش درخواست‌ها',
+    'view_log'              => 'مشاهده گزارش درخواست‌ها',
+    'manage_keys'           => 'مدیریت کلیدهای API',
+    'keys_with_access'      => 'کلیدهای API دارای دسترسی MCP',
+    'last_24_hours'         => '۲۴ ساعت گذشته',
+    'last_request'          => 'آخرین درخواست',
+    'never'                 => 'هرگز',
+    'client'                => 'برنامه',
+    'action'                => 'درخواست',
+    'reason'                => 'دلیل',
+    'duration'              => 'مدت',
+    'arguments'             => 'ورودی‌ها',
+    'response'              => 'نتیجه',
+    'message'               => 'پیام',
+    'session'               => 'نشست',
+    'http_status'           => 'وضعیت HTTP',
+    'subject'               => 'رکورد',
+    'ip'                    => 'آدرس IP',
+    'user_agent'            => 'برنامهٔ درخواست‌کننده',
+    'all'                   => 'همه',
+    'no_requests'           => 'هنوز درخواست MCP ثبت نشده است.',
+    'retention'             => 'گزارش‌ها :days روز نگه داشته می‌شوند.',
+
+    'form_description' => [
+        'general'           => 'وقتی خاموش است، همه درخواست‌های MCP این شرکت رد می‌شوند. هر کلید API هم باید سطح دسترسی MCP خودش را داشته باشد.',
+        'groups'            => 'ابزارهایی را که هوش مصنوعی نباید ببیند خاموش کنید. حذف و لغو رکوردها هیچ‌وقت در دسترس نیست.',
+        'connect'           => 'یک کلید API با دسترسی MCP بسازید و سپس این سرور را به برنامه هوش مصنوعی خود اضافه کنید.',
+    ],
+
+    'groups' => [
+        'customers'         => 'مشتریان: جستجو، مشاهده و ساخت',
+        'items'             => 'کالاها و خدمات: جستجو و ساخت',
+        'invoices'          => 'فاکتورها: فهرست، مشاهده، ساخت و علامت «ارسال شد»',
+        'payments'          => 'پرداخت‌ها: ثبت پرداخت فاکتور',
+        'postal_labels'     => 'برچسب پستی: فهرست و ساخت (وقتی برچسب پستی فعال است)',
+        'reports'           => 'گزارش‌ها: درآمد، هزینه و مطالبات',
+        'reference'         => 'اطلاعات پایه: ارزها، مالیات‌ها، حساب‌ها، دسته‌بندی‌ها',
+    ],
+
+    'statuses' => [
+        'success'           => 'تایید شده',
+        'rejected'          => 'رد شده',
+        'error'             => 'خطا',
+    ],
+
+    'reasons' => [
+        'replayed'          => 'درخواست تکراری؛ نتیجه قبلی برگردانده شد',
+        'unauthenticated'   => 'کلید API نامعتبر، منقضی یا غیرفعال',
+        'forbidden'         => 'مجاز نیست',
+        'disabled'          => 'MCP خاموش است',
+        'key_not_allowed'   => 'کلید API دسترسی MCP ندارد',
+        'tool_disabled'     => 'ابزار در تنظیمات خاموش است',
+        'rate_limited'      => 'تعداد درخواست بیش از حد',
+        'validation'        => 'ورودی نامعتبر',
+        'not_found'         => 'رکورد پیدا نشد',
+        'unknown_tool'      => 'ابزار ناشناخته',
+        'method_not_found'  => 'روش ناشناخته',
+        'method_not_allowed' => 'روش HTTP مجاز نیست',
+        'invalid_request'   => 'درخواست نامعتبر',
+        'invalid_state'     => 'در وضعیت فعلی ممکن نیست',
+        'session_expired'   => 'نشست منقضی شده',
+        'origin_not_allowed' => 'مبدأ مجاز نیست',
+        'internal_error'    => 'خطای داخلی',
+        'rejected'          => 'رد شده',
+    ],
+
+    'connect' => [
+        'claude_code'       => 'Claude Code',
+        'json'              => 'Cursor، VS Code، Windsurf و سایر برنامه‌هایی که سرور راه دور را پشتیبانی می‌کنند',
+        'claude_desktop'    => 'Claude Desktop (از طریق mcp-remote)',
+        'key_placeholder'   => 'YOUR_API_KEY',
+        'oauth_note'        => 'اتصال‌هایی که از داخل وب‌سایت claude.ai یا chatgpt.com اضافه می‌شوند به ورود OAuth نیاز دارند که هنوز در دسترس نیست؛ از یکی از برنامه‌های بالا استفاده کنید.',
+    ],
+
+];

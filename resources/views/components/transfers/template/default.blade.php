@@ -259,7 +259,7 @@
             @if (language()->direction() !== 'rtl')
             <td style="width:20%;"></td>
             @endif
-            <td valign="center" style="width:80%; font-size: 14px; background-color: #55588B; -webkit-print-color-adjust: exact; color:#ffffff; border-radius: 5px;">
+            <td valign="center" style="width:80%; font-size: 14px; background-color: #047b54; -webkit-print-color-adjust: exact; color:#ffffff; border-radius: 5px;">
                 <span class="ltr:mr-2 rtl:ml-2 font-semibold" style="color:#ffffff;">
                     {{ trans('general.amount') }}
                 </span>

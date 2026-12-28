@@ -305,6 +305,15 @@ trait Documents
             ],
         ]);
 
+        if (in_array($type, ['invoice', 'invoice-recurring', 'bill', 'bill-recurring'], true)) {
+            $config_templates[] = [
+                'id' => 'shop',
+                'name' => trans('shop_invoice.template'),
+                'image' => asset('public/img/invoice_templates/shop.png'),
+                'template' => 'shop',
+            ];
+        }
+
         foreach ($config_templates as $config_template) {
             $templates->templates->push($config_template);
         }

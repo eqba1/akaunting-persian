@@ -35,13 +35,19 @@
     @elseif (language()->direction() === 'rtl')
     <style type="text/css">
         @font-face {
-            font-family: 'Noto Sans Arabic';
+            font-family: 'Vazirmatn';
             font-weight: normal;
-            src: url('{{ asset("/public/css/fonts/NotoSansArabic.ttf") }}') format("truetype");
+            src: url('{{ asset("/public/vendor/vazirmatn/fonts/Vazirmatn-Regular.ttf") }}') format("truetype");
+        }
+
+        @font-face {
+            font-family: 'Vazirmatn';
+            font-weight: bold;
+            src: url('{{ asset("/public/vendor/vazirmatn/fonts/Vazirmatn-Bold.ttf") }}') format("truetype");
         }
 
         * {
-            font-family: 'Noto Sans Arabic', DejaVu Sans, sans-serif !important;
+            font-family: 'Vazirmatn', 'Noto Sans Arabic', DejaVu Sans, sans-serif !important;
         }
 
         body {

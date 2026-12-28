@@ -88,10 +88,26 @@ class Tips extends Component
                 continue;
             }
 
+            if (! config('marketplace.enabled', false) && Str::contains((string) ($tip->action ?? ''), '/apps')) {
+                continue;
+            }
+
             if (Str::contains($tip->action, '{company_id}')) {
                 $tip->action = Str::replace('{company_id}', company_id(), $tip->action);
             }
 
+            if (app()->getLocale() === 'fa-IR') {
+                $tip = clone $tip;
+                $tip->learn_more = 'اطلاعات بیشتر';
+                if (($tip->alias ?? '') === 'double-entry' || ($tip->title ?? '') === 'Double-Entry') {
+                    $tip->title = 'حسابداری دوطرفه';
+                    $tip->description = 'کدینگ حساب‌ها، ترازنامه، دفتر کل، تراز آزمایشی، حساب‌های پرداختنی، اسناد حسابداری و بهای تمام‌شده کالای فروش‌رفته.';
+                }
+                // Remote promotional copy is optional; do not fall back to an English advert.
+                if (! preg_match('/[\x{0600}-\x{06FF}]/u', strip_tags($tip->description ?? ''))) {
+                    continue;
+                }
+            }
             $rows->push($tip);
         }
 

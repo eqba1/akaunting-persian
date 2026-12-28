@@ -13,6 +13,11 @@ class Role extends LaratrustRole
 {
     use Cloneable, LaratrustRoleTrait, SearchString, Sortable, Tenants;
 
+    public function getDisplayNameAttribute($value)
+    {
+        return \App\Utilities\PersianLabels::seeded($value, ['auth.roles.admin.name', 'auth.roles.manager.name', 'auth.roles.accountant.name', 'auth.roles.customer.name', 'auth.roles.employee.name']);
+    }
+
     protected $table = 'roles';
 
     /**

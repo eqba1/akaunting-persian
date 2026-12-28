@@ -25,11 +25,13 @@
     <link rel="stylesheet" href="{{ asset('public/css/fonts/material-icons/style.css?v=' . version('short')) }}" type="text/css">
 
      <!-- Font -->
+    <link rel="stylesheet" href="{{ asset('public/vendor/vazirmatn/css/vazirmatn.css?v=' . version('short')) }}" type="text/css">
     <link rel="stylesheet" href="{{ asset('public/vendor/quicksand/css/quicksand.css?v=' . version('short')) }}" type="text/css">
 
     <!-- Css -->
     <link rel="stylesheet" href="{{ asset('public/css//third_party/swiper-bundle.min.css?v=' . version('short')) }}" type="text/css">
     <link rel="stylesheet" href="{{ asset('public/css/app.css?v=' . version('short')) }}" type="text/css">
+    <link rel="stylesheet" href="{{ asset('public/css/persian.css?v=' . version('short')) }}" type="text/css">
 
     @stack('css')
 
@@ -47,6 +49,9 @@
     <script type="text/javascript"><!--
         window.Laravel = <?php echo json_encode([
             'csrfToken' => csrf_token(),
+            'calendar' => use_jalali() ? 'jalali' : 'gregorian',
+            'persianDigits' => use_persian_digits(),
+            'jalaliYear' => use_jalali() ? \App\Utilities\Jalali::yearOf(\App\Utilities\Date::now()) : null,
         ]); ?>;
 
         var flash_notification = {!! (session()->has('flash_notification')) ? json_encode(session()->get('flash_notification')) : 'false' !!};
@@ -55,6 +60,8 @@
     {{ session()->forget('flash_notification') }}
 
     @stack('scripts')
+
+    <x-layouts.ashkra-styles />
 
     @stack('head_end')
 </head>

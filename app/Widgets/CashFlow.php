@@ -8,7 +8,9 @@ use App\Models\Banking\Transaction;
 use App\Traits\Charts;
 use App\Traits\Currencies;
 use App\Traits\DateTime;
+use App\Utilities\Ashkra;
 use App\Utilities\Date;
+use Balping\JsonRaw\Raw;
 
 class CashFlow extends Widget
 {
@@ -47,18 +49,29 @@ class CashFlow extends Widget
 
         $chart = new Chart();
 
-        $chart->setType('line')
-            ->setDefaultLocale($this->getDefaultLocaleOfChart())
-            ->setLocales($this->getLocaleTranslationOfChart())
-            ->setStacked(true)
-            ->setBar(['columnWidth' => '40%'])
-            ->setLegendPosition('top')
-            ->setYaxisLabels(['formatter' => $this->getChartLabelFormatter()])
-            ->setLabels(array_values($this->getLabels()))
-            ->setColors($this->getColors())
-            ->setDataset(trans('general.incoming'), 'column', $income)
-            ->setDataset(trans('general.outgoing'), 'column', $expense)
-            ->setDataset(trans_choice('general.profits', 1), 'line', $profit);
+        $series = [
+            ['name' => trans('general.incoming'), 'data' => $income],
+            // Shown on its own, an outgoing bar grows upwards.
+            ['name' => trans('general.outgoing'), 'data' => array_map('abs', $expense)],
+            ['name' => trans_choice('general.profits', 1), 'data' => $profit],
+        ];
+
+        if (Ashkra::active()) {
+            $this->setAshkraChart($chart, $series[0]);
+        } else {
+            $chart->setType('line')
+                ->setDefaultLocale($this->getDefaultLocaleOfChart())
+                ->setLocales($this->getLocaleTranslationOfChart())
+                ->setStacked(true)
+                ->setBar(['columnWidth' => '40%'])
+                ->setLegendPosition('top')
+                ->setYaxisLabels(['formatter' => $this->getChartLabelFormatter('money', 'dashboard-cashflow')])
+                ->setLabels(array_values($this->getLabels()))
+                ->setColors($this->getColors())
+                ->setDataset(trans('general.incoming'), 'column', $income)
+                ->setDataset(trans('general.outgoing'), 'column', $expense)
+                ->setDataset(trans_choice('general.profits', 1), 'line', $profit);
+        }
 
         $incoming_amount = money(array_sum($income));
         $outgoing_amount = money(abs(array_sum($expense)));
@@ -66,17 +79,53 @@ class CashFlow extends Widget
 
         $totals = [
             'incoming_exact'        => $incoming_amount->format(),
-            'incoming_for_humans'   => $incoming_amount->formatForHumans(),
+            'incoming_for_humans'   => \App\Utilities\DisplayScale::format($incoming_amount),
             'outgoing_exact'        => $outgoing_amount->format(),
-            'outgoing_for_humans'   => $outgoing_amount->formatForHumans(),
+            'outgoing_for_humans'   => \App\Utilities\DisplayScale::format($outgoing_amount),
             'profit_exact'          => $profit_amount->format(),
-            'profit_for_humans'     => $profit_amount->formatForHumans(),
+            'profit_for_humans'     => \App\Utilities\DisplayScale::format($profit_amount),
         ];
 
         $this->data = [
             'chart' => $chart,
+            'series' => $series,
             'totals' => $totals,
         ];
+    }
+
+    /** One rounded series at a time; the totals under the title switch between them. */
+    private function setAshkraChart(Chart $chart, array $series): void
+    {
+        $chart->setType('bar')
+            ->setHeight(215)
+            ->setToolbar(['show' => false])
+            ->setFontFamily('Vazirmatn, sans-serif')
+            ->setDefaultLocale($this->getDefaultLocaleOfChart())
+            ->setLocales($this->getLocaleTranslationOfChart())
+            ->setBar(['columnWidth' => '72%', 'borderRadius' => 8])
+            ->setGridBorderColor('#edf1ef')
+            ->setStrokeWidth(0)
+            ->setFillType('gradient')
+            ->setFillGradient(['type' => 'vertical', 'shadeIntensity' => 0, 'opacityFrom' => 1, 'opacityTo' => 0.28, 'stops' => [0, 100]])
+            ->setYaxisLabels(['formatter' => $this->getChartLabelFormatter('money', 'dashboard-cashflow')])
+            ->setLabels(array_values($this->getLabels()))
+            ->setColors([$this->getColors()[0]])
+            ->setDataset($series['name'], 'bar', $series['data'])
+            ->setOption([
+                'chart' => ['keepDirection' => true],
+                'xaxis' => [
+                    'tickAmount' => count($this->getLabels()) > 12 ? 6 : count($this->getLabels()),
+                    'labels' => [
+                        'hideOverlappingLabels' => false,
+                        'trim' => false,
+                        'style' => ['fontSize' => '11px'],
+                        // Within one year the month alone is enough.
+                        'formatter' => $this->start_date->diffInMonths($this->end_date) < 12
+                            ? new Raw("function(value) { return String(value).replace(/\\s+[0-9۰-۹]{4}$/, ''); }")
+                            : new Raw('function(value) { return value; }'),
+                    ],
+                ],
+            ]);
     }
 
     public function setFilter(): void
@@ -90,28 +139,15 @@ class CashFlow extends Widget
 
     public function getLabels(): array
     {
-        $labels = [];
-
-        $start_date = $this->start_date->copy();
-
-        $counter = $this->end_date->diffInMonths($this->start_date);
-
-        for ($j = 0; $j <= $counter; $j++) {
-            $labels[$j] = $start_date->format($this->getMonthlyDateFormat());
-
-            if ($this->period == 'month') {
-                $start_date->addMonth();
-            } else {
-                $start_date->addMonths(3);
-                $j += 2;
-            }
-        }
-
-        return $labels;
+        return $this->getChartPeriodLabels($this->start_date, $this->end_date, $this->period);
     }
 
     public function getColors(): array
     {
+        if (app()->getLocale() === 'fa-IR') {
+            return ['#05885b', '#e38d66', '#244d43'];
+        }
+
         return [
             '#8bb475',
             '#fb7185',
@@ -121,38 +157,7 @@ class CashFlow extends Widget
 
     private function calculateTotals($type): array
     {
-        $totals = [];
-
-        $date_format = 'Y-m';
-
-        if ($this->period == 'month') {
-            $n = 1;
-            $start_date = $this->start_date->format($date_format);
-            $end_date = $this->end_date->format($date_format);
-            $next_date = $start_date;
-        } else {
-            $n = 3;
-            $start_date = $this->start_date->quarter;
-            $end_date = $this->end_date->quarter;
-            $next_date = $start_date;
-        }
-
-        $s = clone $this->start_date;
-
-        //$totals[$start_date] = 0;
-        while ($next_date <= $end_date) {
-            $totals[$next_date] = 0;
-
-            if ($this->period == 'month') {
-                $next_date = $s->addMonths($n)->format($date_format);
-            } else {
-                if (isset($totals[4])) {
-                    break;
-                }
-
-                $next_date = $s->addMonths($n)->quarter;
-            }
-        }
+        $totals = array_fill_keys(array_keys($this->getChartPeriods($this->start_date, $this->end_date, $this->period)), 0);
 
         // Only select the columns the totals loop actually needs (paid_at, type
         // and the currency fields used by getAmountConvertedToDefault) so we don't
@@ -164,23 +169,19 @@ class CashFlow extends Widget
 
         $items = $this->applyFilters($query)->get();
 
-        $this->setTotals($totals, $items, $date_format);
+        $this->setTotals($totals, $items);
 
         return $totals;
     }
 
-    private function setTotals(&$totals, $items, $date_format): void
+    private function setTotals(&$totals, $items): void
     {
         $type = 'income';
 
         foreach ($items as $item) {
             $type = $item->type;
 
-            if ($this->period == 'month') {
-                $i = Date::parse($item->paid_at)->format($date_format);
-            } else {
-                $i = Date::parse($item->paid_at)->quarter;
-            }
+            $i = $this->getChartPeriodKey(Date::parse($item->paid_at), $this->period);
 
             if (!isset($totals[$i])) {
                 continue;

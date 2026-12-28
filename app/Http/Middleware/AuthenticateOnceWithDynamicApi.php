@@ -23,11 +23,28 @@ class AuthenticateOnceWithDynamicApi
     public function __construct(
         private readonly AuthenticateOnceWithOAuth $oauthMiddleware,
         private readonly AuthenticateOnceWithBasicAuth $basicMiddleware,
+        private readonly AuthenticateWithApiKey $apiKeyMiddleware,
     ) {}
 
     public function handle(Request $request, Closure $next): mixed
     {
         $shouldLog = (bool) config('oauth.verbose_log', false) || ! app()->environment('production');
+
+        // ── Company-scoped API key ────────────────────────────────────────────
+        // Checked first: a key is recognisable on its own (X-API-Key, or a
+        // Bearer token in the ak_ format) and must not be shadowed by the
+        // OAuth-disabled shortcut below.
+        if (AuthenticateWithApiKey::secretFrom($request) !== null) {
+            return $this->apiKeyMiddleware->handle($request, $next);
+        }
+
+        // ── Basic auth, when the company has not turned it off ────────────────
+        if (! $this->basicAuthIsAllowed()) {
+            return response()->json([
+                'message' => 'Invalid credentials.',
+                'status_code' => 401,
+            ], 401);
+        }
 
         // Skip if OAuth module is disabled to avoid unnecessary processing; delegate to Basic Auth directly since it's simpler and more likely to be used without OAuth.
         if (! config('oauth.enabled', false)) {
@@ -80,9 +97,29 @@ class AuthenticateOnceWithDynamicApi
         return response()->json([
             'message'           => 'Unauthenticated.',
             'error'             => 'invalid_client',
-            'error_description' => 'Authentication required. Use an OAuth Bearer token or HTTP Basic credentials.',
+            'error_description' => 'Authentication required. Use an API key or HTTP Basic credentials.',
         ], 401, [
             'WWW-Authenticate' => sprintf('Bearer realm="%s", Basic realm="%s"', $realm, $realm),
         ]);
+    }
+
+    /**
+     * Whether email + password may still authenticate API requests.
+     *
+     * Basic credentials reach every company the user belongs to, so an install
+     * that has moved to company-scoped keys can switch it off. Defaults to on,
+     * which keeps existing integrations working.
+     */
+    protected function basicAuthIsAllowed(): bool
+    {
+        if (! function_exists('setting')) {
+            return true;
+        }
+
+        try {
+            return (bool) setting('api.basic_auth', true);
+        } catch (\Throwable $e) {
+            return true;
+        }
     }
 }

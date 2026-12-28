@@ -6,6 +6,7 @@ import BaseButton from './../components/BaseButton.vue';
 import Badge from './../components/Badge.vue';
 import BaseAlert from './../components/BaseAlert';
 import { Input, Tooltip, Popover } from 'element-ui';
+import PersianDatePicker from 'vue-persian-datetime-picker';
 /**
  * You can register global components here and use them as a plugin in your main Vue instance
  */
@@ -21,6 +22,8 @@ const GlobalComponents = {
         Vue.component(Modal.name, Modal);
         Vue.component(StatsCard.name, StatsCard);
         Vue.component(Input.name, Input);
+        // Available to Blade-inlined templates as <persian-date-picker>.
+        Vue.component('persian-date-picker', PersianDatePicker);
         Vue.use(Tooltip);
         Vue.use(Popover);
     }

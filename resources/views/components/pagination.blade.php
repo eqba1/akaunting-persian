@@ -1,4 +1,4 @@
-<div class="mt-5 sm:mt-12">
+<div class="as-pages mt-5 sm:mt-12">
     <div class="lg:flex lg:items-center">
         @stack('pagination_start')
 

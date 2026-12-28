@@ -35,7 +35,7 @@
                             <div class="w-full flex items-center justify-between">
                                 <span>{{ item.name }}</span>
 
-                                <money
+                                <money dir="ltr" style="direction:ltr; unicode-bidi:isolate"
                                     :name="'item-id-' + item.id"
                                     :value="item.price"
                                     v-bind="money"
@@ -71,6 +71,7 @@ import Vue from 'vue';
 import { Select, Option, OptionGroup, ColorPicker } from 'element-ui';
 
 import {Money} from 'v-money';
+import { moneyAffixes } from '../plugins/money-affixes';
 import AkauntingModalAddNew from './AkauntingModalAddNew';
 import AkauntingModal from './AkauntingModal';
 import AkauntingMoney from './AkauntingMoney';
@@ -217,8 +218,7 @@ export default {
             money: {
                 decimal: this.currency.decimal_mark,
                 thousands: this.currency.thousands_separator,
-                prefix: (this.currency.symbol_first) ? this.currency.symbol : '',
-                suffix: (!this.currency.symbol_first) ? this.currency.symbol : '',
+                ...moneyAffixes(this.currency),
                 precision: parseInt(this.currency.precision),
                 masked: this.masked
             }
@@ -235,8 +235,7 @@ export default {
                 this.money = {
                     decimal: this.dynamicCurrency.decimal_mark,
                     thousands: this.dynamicCurrency.thousands_separator,
-                    prefix: (this.dynamicCurrency.symbol_first) ? this.dynamicCurrency.symbol : '',
-                    suffix: (!this.dynamicCurrency.symbol_first) ? this.dynamicCurrency.symbol : '',
+                    ...moneyAffixes(this.dynamicCurrency),
                     precision: parseInt(this.dynamicCurrency.precision),
                     masked: this.masked
                 };
@@ -643,8 +642,7 @@ export default {
             this.money = {
                 decimal: currency.decimal_mark,
                 thousands: currency.thousands_separator,
-                prefix: (currency.symbol_first) ? currency.symbol : '',
-                suffix: (! currency.symbol_first) ? currency.symbol : '',
+                ...moneyAffixes(currency),
                 precision: parseInt(currency.precision),
                 masked: this.masked
             };

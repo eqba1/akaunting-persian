@@ -23,7 +23,7 @@ class Payables extends Widget
 
     public function setData(): void
     {
-        $open = $overdue = 0;
+        $open = $overdue = $count = 0;
 
         $periods = [
             'overdue_1_30' => 0,
@@ -34,7 +34,9 @@ class Payables extends Widget
 
         $query = Document::bill()->with('transactions')->accrued()->notPaid();
 
-        $this->applyFilters($query, ['date_field' => 'issued_at'])->each(function ($bill) use (&$open, &$overdue, &$periods) {
+        $this->applyFilters($query, ['date_field' => 'issued_at'])->each(function ($bill) use (&$open, &$overdue, &$periods, &$count) {
+            $count++;
+
             list($open_tmp, $overdue_tmp) = $this->calculateDocumentTotals($bill);
 
             $open += $open_tmp;
@@ -76,6 +78,7 @@ class Payables extends Widget
         $grand_total_text = trans('widgets.total_unpaid_bills');
 
         $this->data = [
+            'count'             => $count,
             'totals'            => $totals,
             'has_progress'      => $has_progress,
             'progress'          => $progress,

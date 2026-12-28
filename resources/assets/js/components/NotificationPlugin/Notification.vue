@@ -52,7 +52,7 @@
             <button type="button"
                 class="close text-2xl"
                 data-dismiss="alert"
-                aria-label="Close"
+                :aria-label="$text('بستن', 'Close')"
                 @click="close"
             >
                 <span aria-hidden="true">×</span>

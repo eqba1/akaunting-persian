@@ -54,6 +54,11 @@ class ShowInSettings
             $menu->route('settings.schedule.edit', $title, [], 70, ['icon' => 'alarm', 'search_keywords' => trans('settings.scheduling.search_keywords')]);
         }
 
+        $title = trim(trans('postal_labels.settings.name'));
+        if ($this->canAccessMenuItem($title, 'read-settings-postal-label')) {
+            $menu->route('settings.postal-label.edit', $title, [], 75, ['icon' => 'local_shipping', 'search_keywords' => trans('postal_labels.settings.search_keywords')]);
+        }
+
         $title = trim(trans_choice('general.categories', 2));
         if ($this->canAccessMenuItem($title, 'read-settings-categories')) {
             $menu->route('categories.index', $title, [], 80, ['icon' => 'folder', 'search_keywords' => trans('settings.categories.search_keywords')]);
@@ -67,6 +72,16 @@ class ShowInSettings
         $title = trim(trans_choice('general.taxes', 2));
         if ($this->canAccessMenuItem($title, 'read-settings-taxes')) {
             $menu->route('taxes.index', $title, [], 100, ['icon' => 'percent', 'search_keywords' => trans('settings.taxes.search_keywords')]);
+        }
+
+        $title = trim(trans('mcp.title'));
+        if ($this->canAccessMenuItem($title, 'read-settings-mcp')) {
+            $menu->route('settings.mcp.edit', $title, [], 105, ['icon' => 'hub', 'search_keywords' => trans('mcp.search_keywords')]);
+        }
+
+        $title = trim(trans_choice('api_keys.api_keys', 2));
+        if ($this->canAccessMenuItem($title, 'read-settings-api-keys')) {
+            $menu->route('api-keys.index', $title, [], 110, ['icon' => 'key', 'search_keywords' => trans('api_keys.description')]);
         }
     }
 }

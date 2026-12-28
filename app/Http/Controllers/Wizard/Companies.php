@@ -77,7 +77,6 @@ class Companies extends Controller
             }
 
             $real_key = match($key) {
-                'api_key'           => 'apps.api_key',
                 'financial_start'   => 'localisation.financial_start',
                 'locale'            => 'default.locale',
                 default             => 'company.' . $key,

@@ -33,6 +33,9 @@ const login = new Vue({
         Swiper.use([Navigation, Pagination, Autoplay]);
 
         new Swiper(".swiper-container", {
+            // Follow the page direction so the carousel advances the way a
+            // Persian reader expects.
+            rtl: document.documentElement.dir === 'rtl',
             loop: true,
             speed: 1000,
             allowTouchMove: true,

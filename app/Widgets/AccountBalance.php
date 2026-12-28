@@ -4,9 +4,13 @@ namespace App\Widgets;
 
 use App\Abstracts\Widget;
 use App\Models\Banking\Account;
+use App\Traits\Currencies;
+use App\Utilities\Ashkra;
 
 class AccountBalance extends Widget
 {
+    use Currencies;
+
     public $default_name = 'widgets.account_balance';
 
     public $description = 'widgets.description.account_balance';
@@ -41,6 +45,19 @@ class AccountBalance extends Widget
 
         $this->data = [
             'accounts' => $accounts,
+            'total' => Ashkra::active() ? $this->getTotal() : null,
         ];
+    }
+
+    /** Balance of every enabled account (the list shows five) in the default currency. */
+    protected function getTotal()
+    {
+        $total = Account::withSum('income_transactions', 'amount')
+            ->withSum('expense_transactions', 'amount')
+            ->enabled()
+            ->get()
+            ->sum(fn ($account) => $this->convertToDefault($account->balance, $account->currency_code, currency($account->currency_code)->getRate()));
+
+        return money($total);
     }
 }

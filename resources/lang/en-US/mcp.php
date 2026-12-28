@@ -1,0 +1,88 @@
+<?php
+
+return [
+
+    'name'                  => 'MCP',
+    'title'                 => 'AI connections (MCP)',
+    'description'           => 'Let AI assistants such as Claude, ChatGPT or Cursor work with this company through the Model Context Protocol.',
+    'search_keywords'       => 'mcp, ai, artificial intelligence, claude, chatgpt, cursor, assistant, agent, connection, log',
+    'enabled'               => 'Allow AI connections (MCP)',
+    'endpoint'              => 'Server address',
+    'groups_title'          => 'Available tools',
+    'tools_count'           => ':count tools',
+    'requests'              => 'MCP request|MCP requests',
+    'request_log'           => 'Request log',
+    'view_log'              => 'View request log',
+    'manage_keys'           => 'Manage API keys',
+    'keys_with_access'      => 'API keys with MCP access',
+    'last_24_hours'         => 'Last 24 hours',
+    'last_request'          => 'Last request',
+    'never'                 => 'Never',
+    'client'                => 'Client',
+    'action'                => 'Request',
+    'reason'                => 'Reason',
+    'duration'              => 'Duration',
+    'arguments'             => 'Arguments',
+    'response'              => 'Result',
+    'message'               => 'Message',
+    'session'               => 'Session',
+    'http_status'           => 'HTTP status',
+    'subject'               => 'Record',
+    'ip'                    => 'IP address',
+    'user_agent'            => 'User agent',
+    'all'                   => 'All',
+    'no_requests'           => 'No MCP requests yet.',
+    'retention'             => 'Log entries are kept for :days days.',
+
+    'form_description' => [
+        'general'           => 'When off, every MCP request for this company is refused. Each API key also needs its own MCP access level.',
+        'groups'            => 'Switch off the tools AI clients should not see. Deleting and cancelling records are never offered.',
+        'connect'           => 'Create an API key with MCP access, then add this server to your AI client.',
+    ],
+
+    'groups' => [
+        'customers'         => 'Customers: search, view and create',
+        'items'             => 'Products and services: search and create',
+        'invoices'          => 'Invoices: list, view, create and mark as sent',
+        'payments'          => 'Payments: record payments for invoices',
+        'postal_labels'     => 'Postal labels: list and create (when postal labels are enabled)',
+        'reports'           => 'Reports: income, expenses and receivables',
+        'reference'         => 'Reference data: currencies, taxes, accounts, categories',
+    ],
+
+    'statuses' => [
+        'success'           => 'Accepted',
+        'rejected'          => 'Rejected',
+        'error'             => 'Error',
+    ],
+
+    'reasons' => [
+        'replayed'          => 'Repeated call, first result returned',
+        'unauthenticated'   => 'Invalid, expired or disabled API key',
+        'forbidden'         => 'Not permitted',
+        'disabled'          => 'MCP is turned off',
+        'key_not_allowed'   => 'API key has no MCP access',
+        'tool_disabled'     => 'Tool switched off in settings',
+        'rate_limited'      => 'Too many requests',
+        'validation'        => 'Invalid arguments',
+        'not_found'         => 'Record not found',
+        'unknown_tool'      => 'Unknown tool',
+        'method_not_found'  => 'Unknown method',
+        'method_not_allowed' => 'HTTP method not allowed',
+        'invalid_request'   => 'Invalid request',
+        'invalid_state'     => 'Not possible in the current state',
+        'session_expired'   => 'Session expired',
+        'origin_not_allowed' => 'Origin not allowed',
+        'internal_error'    => 'Internal error',
+        'rejected'          => 'Rejected',
+    ],
+
+    'connect' => [
+        'claude_code'       => 'Claude Code',
+        'json'              => 'Cursor, VS Code, Windsurf and other clients that support remote servers',
+        'claude_desktop'    => 'Claude Desktop (through mcp-remote)',
+        'key_placeholder'   => 'YOUR_API_KEY',
+        'oauth_note'        => 'Connectors added from the claude.ai or chatgpt.com websites need OAuth sign-in, which is not available yet; use one of the clients above.',
+    ],
+
+];

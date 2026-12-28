@@ -37,7 +37,7 @@ class Contact extends Component
 
         $names = explode(' ', $full_name);
 
-        return strtoupper(substr($names[0], 0, 1) . substr(end($names), 0, 1));
+        return mb_strtoupper(mb_substr($names[0], 0, 1) . (count($names) > 1 ? mb_substr(end($names), 0, 1) : ''));
     }
 
     /**

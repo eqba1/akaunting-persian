@@ -113,7 +113,7 @@ class TestCompany extends Seeder
 
     private function installModules()
     {
-        $core_modules = ['offline-payments', 'paypal-standard'];
+        $core_modules = ['offline-payments', 'bank-transfer', 'sms-notifications', 'invoice-numbers'];
 
         $modules = module()->all();
 

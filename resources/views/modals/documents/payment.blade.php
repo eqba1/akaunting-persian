@@ -68,7 +68,7 @@
                             <div class="custom-control custom-checkbox">
                                 <x-form.input.checkbox
                                     name="pay_in_full"
-                                    label="Pay in full"
+                                    label="{{ trans('general.pay_in_full') }}"
                                     id="checkbox-pay_in_full-{{ $document->id }}"
                                     value="1"
                                     checked

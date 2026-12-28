@@ -7,7 +7,6 @@ use App\Models\Banking\Transaction;
 use App\Models\Document\Document;
 use App\Models\Document\DocumentItem;
 use App\Models\Setting\Category;
-use App\Utilities\Date;
 use App\Utilities\Recurring;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -274,39 +273,38 @@ class ProfitLoss extends Report
 
     private function getDateRangeForDrillDown(string $date): array
     {
-        switch ($this->getPeriod()) {
-            case 'yearly':
-                $range = [
-                    trim($date) . '-01-01',
-                    trim($date) . '-12-31',
-                ];
+        // Match the column label back to the period that produced it rather than
+        // parsing the label text. Labels are localised -- on the Jalali calendar
+        // they carry Persian month names and Jalali period boundaries -- so
+        // re-parsing them as Gregorian gives the wrong range.
+        $period = $this->getPeriod();
 
-                break;
-            case 'quarterly':
-                [$d_start, $d_end] = array_pad(array_map('trim', explode(' - ', $date, 2)), 2, trim($date));
+        $periods = match ($period) {
+            'yearly'    => [$this->getFinancialYear($this->year)],
+            'quarterly' => $this->getFinancialQuarters($this->year),
+            'weekly'    => $this->getFinancialWeeks($this->year),
+            default     => $this->getFinancialMonths($this->year),
+        };
 
-                $range = [
-                    $this->safeParsePeriodDate($d_start, ['M Y'])->startOfMonth()->format('Y-m-d'),
-                    $this->safeParsePeriodDate($d_end, ['M Y'])->endOfMonth()->format('Y-m-d'),
-                ];
+        $range = null;
 
-                break;
-            case 'weekly':
-                [$d_start, $d_end] = array_pad(array_map('trim', explode(' - ', $date, 2)), 2, trim($date));
+        foreach ($periods as $candidate) {
+            $start = $candidate->copy()->getStartDate();
 
-                $range = [
-                    $this->safeParsePeriodDate($d_start, ['d M Y'])->startOfDay()->format('Y-m-d'),
-                    $this->safeParsePeriodDate($d_end, ['d M Y'])->endOfDay()->format('Y-m-d'),
-                ];
+            if ($this->getPeriodicDate($start, $period, $this->year) !== $date) {
+                continue;
+            }
 
-                break;
-            default: // monthly
-                $range = [
-                    $this->safeParsePeriodDate($date, ['M Y'])->startOfMonth()->format('Y-m-d'),
-                    $this->safeParsePeriodDate($date, ['M Y'])->endOfMonth()->format('Y-m-d'),
-                ];
+            $range = [
+                $start->format('Y-m-d'),
+                $candidate->copy()->getEndDate()->format('Y-m-d'),
+            ];
 
-                break;
+            break;
+        }
+
+        if ($range === null) {
+            throw new \RuntimeException("Unable to resolve a date range for the period label [{$date}].");
         }
 
         // Clamp to report's start_date/end_date if present
@@ -319,24 +317,5 @@ class ProfitLoss extends Report
         }
 
         return $range;
-    }
-
-    private function safeParsePeriodDate(string $value, array $formats): Date
-    {
-        $value = trim($value);
-
-        foreach ($formats as $format) {
-            try {
-                return Date::createFromFormat($format, $value);
-            } catch (\Throwable $e) {
-                // Try the next format.
-            }
-        }
-
-        try {
-            return Date::parse($value);
-        } catch (\Throwable $e) {
-            return Date::today();
-        }
     }
 }

@@ -1,0 +1,28 @@
+# Replace accounting.example.com and the certificate paths. TLS certificate must exist first.
+server {
+    listen 80;
+    server_name accounting.example.com;
+    return 301 https://$host$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name accounting.example.com;
+    root /var/www/akaunting-fa/public;
+    index index.php;
+    ssl_certificate /etc/letsencrypt/live/accounting.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/accounting.example.com/privkey.pem;
+    client_max_body_size 10m;
+
+    # Akaunting's views generate /public/css, /public/js, /public/vendor URLs.
+    location /public/ { rewrite ^/public/(.*)$ /$1 last; }
+    location / { try_files $uri $uri/ /index.php?$query_string; }
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_param HTTP_PROXY "";
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+        fastcgi_read_timeout 60s;
+    }
+    location ~ \.php(?:/|$) { return 404; }
+    location ~ /\. { deny all; }
+}

@@ -1,11 +1,10 @@
 <template>
     <div class="flex items-center justify-end text-xs mt-3">
         <span>{{ texts[0] }}</span>
-        <money v-bind="{
+        <money dir="ltr" style="direction:ltr; unicode-bidi:isolate" v-bind="{
                 decimal: this.currencySymbol.decimal_mark,
                 thousands: this.currencySymbol.thousands_separator,
-                prefix: (this.currencySymbol.symbol_first) ? this.currencySymbol.symbol : '',
-                suffix: (!this.currencySymbol.symbol_first) ? this.currencySymbol.symbol : '',
+                ...moneyAffixes(this.currencySymbol),
                 precision: parseInt(this.currencySymbol.precision),
                 masked: true
             }"
@@ -29,6 +28,7 @@
 
 <script>
     import {Money} from 'v-money';
+import { moneyAffixes } from '../plugins/money-affixes';
 
     export default {
         name: 'akaunting-currency-conversion',
@@ -83,6 +83,7 @@
         },
 
         methods: {
+            moneyAffixes,
             onChange() {
                 this.$emit('change', this.rate);
 

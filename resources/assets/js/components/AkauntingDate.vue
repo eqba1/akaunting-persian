@@ -15,7 +15,25 @@
         :not-required="notRequired"
         @focus="focus"
         >
-        <flat-picker slot-scope="{focus, blur}"
+        <persian-date-picker v-if="isJalali" slot-scope="{focus, blur}"
+            :name="dataName"
+            v-model="jalaliModel"
+            :format="jalaliValueFormat"
+            :display-format="displayFormat"
+            :convert-numbers="persianDigits"
+            :min="dateConfig.minDate || undefined"
+            :max="dateConfig.maxDate || undefined"
+            :clearable="notRequired"
+            :disabled="disabled"
+            :readonly="readonly"
+            :placeholder="placeholder"
+            input-class="datepicker w-full text-sm px-3 py-2.5 mt-1 rounded-lg border border-light-gray text-black placeholder-light-gray bg-white disabled:bg-gray-200 focus:outline-none focus:ring-transparent focus:border-purple"
+            @open="focus"
+            @close="blur"
+            @change="change">
+        </persian-date-picker>
+
+        <flat-picker v-else slot-scope="{focus, blur}"
             :name="dataName"
             @on-open="focus"
             @on-close="blur"
@@ -33,12 +51,14 @@
 <script>
 import flatPicker from "vue-flatpickr-component";
 import "flatpickr/dist/flatpickr.css";
+import PersianDatePicker from "vue-persian-datetime-picker";
 
 export default {
     name: 'akaunting-date',
 
     components: {
-        flatPicker
+        flatPicker,
+        'persian-date-picker': PersianDatePicker
     },
 
     props: {
@@ -136,6 +156,79 @@ export default {
         return {
             real_model: '',
         }
+    },
+
+    computed: {
+        // The active calendar is published by the Blade layout on window.Laravel.
+        isJalali() {
+            return !!(window.Laravel && window.Laravel.calendar === 'jalali');
+        },
+
+        // Some fields (financial year start) store a day-month pair with no year.
+        // Those are Jalali day-months, so both the value and the display keep the
+        // j-prefixed tokens; everything else stores a Gregorian ISO date.
+        isDayMonthOnly() {
+            let format = (this.dateConfig && this.dateConfig.dateFormat) || '';
+
+            return format !== '' && format.indexOf('Y') === -1 && format.indexOf('y') === -1;
+        },
+
+        jalaliValueFormat() {
+            return this.isDayMonthOnly ? 'jYYYY/jMM/jDD' : 'YYYY-MM-DD';
+        },
+
+        // Fields like the financial year start store a bare "DD-MM" with no year.
+        // Parsed as-is that is Jalali year 0, so the calendar popup would open
+        // more than a millennium in the past. Pin the current Jalali year on the
+        // way in and strip it again on the way out, leaving what the server
+        // stores untouched.
+        jalaliModel: {
+            get() {
+                if (! this.isDayMonthOnly) {
+                    return this.real_model;
+                }
+
+                let parts = String(this.real_model || '').split('-');
+
+                if (parts.length !== 2 || ! this.currentJalaliYear) {
+                    return '';
+                }
+
+                return this.currentJalaliYear + '/' + parts[1] + '/' + parts[0];
+            },
+
+            set(value) {
+                if (! this.isDayMonthOnly) {
+                    this.real_model = value;
+
+                    return;
+                }
+
+                let parts = String(value || '').split('/');
+
+                this.real_model = parts.length === 3 ? parts[2] + '-' + parts[1] : '';
+            },
+        },
+
+        currentJalaliYear() {
+            return (window.Laravel && window.Laravel.jalaliYear) || null;
+        },
+
+        // Value stays Gregorian (YYYY-MM-DD); only the visible text is Jalali.
+        //
+        // Tokens here are moment-jalaali's, NOT flatpickr's. They look similar
+        // but are not interchangeable: flatpickr's `F` (full month name) has no
+        // j-prefixed counterpart, and moment-jalaali silently emits an unknown
+        // token verbatim rather than failing -- `jF` rendered as the literal
+        // text "jF". The full month name is `jMMMM`.
+        displayFormat() {
+            return this.isDayMonthOnly ? 'jD jMMMM' : 'jYYYY/jMM/jDD';
+        },
+
+        // Persian digits are display-only; the emitted value keeps Latin digits.
+        persianDigits() {
+            return !!(window.Laravel && window.Laravel.persianDigits);
+        },
     },
 
     created() {

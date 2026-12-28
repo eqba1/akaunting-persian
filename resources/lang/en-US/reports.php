@@ -2,6 +2,35 @@
 
 return [
 
+    'balance_sheet'                 => 'Balance Sheet',
+    'cash_flow_statement'           => 'Cash Flow Statement',
+
+    'assets'                        => 'Assets',
+    'liabilities'                   => 'Liabilities',
+    'equity'                        => 'Equity',
+
+    'total_assets'                  => 'Total Assets',
+    'total_liabilities'             => 'Total Liabilities',
+    'total_equity'                  => 'Total Equity',
+    'total_liabilities_and_equity'  => 'Total Liabilities & Equity',
+    'out_of_balance'                => 'Out of Balance',
+
+    'accounts_receivable'           => 'Accounts Receivable',
+    'accounts_payable'              => 'Accounts Payable',
+    'tax_payable'                   => 'Tax Payable',
+    'opening_balance_equity'        => 'Opening Balance Equity',
+    'retained_earnings'             => 'Retained Earnings',
+
+    'operating_activities'          => 'Operating Activities',
+    'investing_activities'          => 'Investing Activities',
+    'financing_activities'          => 'Financing Activities',
+    'net_cash_from_operating'       => 'Net Cash from Operating Activities',
+    'net_cash_from_investing'       => 'Net Cash from Investing Activities',
+    'net_cash_from_financing'       => 'Net Cash from Financing Activities',
+    'opening_cash'                  => 'Cash at Beginning of Period',
+    'closing_cash'                  => 'Cash at End of Period',
+    'net_cash_flow'                 => 'Net Change in Cash',
+
     'years'                         => 'Year|Years',
     'date_range'                    => 'Date Range',
     'preferences'                   => 'Preference|Preferences',

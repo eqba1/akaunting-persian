@@ -5,6 +5,7 @@ namespace App\View\Components;
 use App\Abstracts\View\Component;
 use App\Traits\DateTime;
 use App\Utilities\Date as UDate;
+use App\Utilities\Jalali;
 use Illuminate\Support\Str;
 
 class Date extends Component
@@ -63,6 +64,12 @@ class Date extends Component
             return Str::ucfirst($date);
         }
 
-        return UDate::parse($date)->format($this->format);
+        $date = UDate::parse($date);
+
+        if (Jalali::isActive()) {
+            return Jalali::format($date, $this->format, use_persian_digits());
+        }
+
+        return $date->format($this->format);
     }
 }

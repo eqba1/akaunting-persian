@@ -51,7 +51,7 @@ class RecurringBills extends Import
         $row['contact_country'] = !empty($country) ? $country : null;
         $row['title'] = $row['title'] ?? Model::BILL_RECURRING_TYPE;
         $row['template'] = $row['template'] ?? setting($this->getDocumentSettingKey(Model::BILL_RECURRING_TYPE, 'template'), 'default');
-        $row['color'] = $row['color'] ?? setting($this->getDocumentSettingKey(Model::BILL_RECURRING_TYPE, 'color'), '#55588b');
+        $row['color'] = $row['color'] ?? setting($this->getDocumentSettingKey(Model::BILL_RECURRING_TYPE, 'color'), '#047b54');
 
         return $row;
     }

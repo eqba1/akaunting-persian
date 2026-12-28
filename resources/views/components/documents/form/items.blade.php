@@ -5,9 +5,9 @@
                 <colgroup>
                     <col class="small-col" style="width: 24px;">
                     <col class="small-col name-col" style="width: 20%;">
-                    <col class="small-col description-col" style="width: 30%;">
+                    <col class="small-col description-col" style="width: 27%;">
                     <col class="small-col" style="width: 12%;">
-                    <col class="small-col" style="width: 15%;">
+                    <col class="small-col" style="width: 18%;">
                     <col class="small-col amount-col" style="width: 20%;">
                     <col class="small-col" style="width: 24px;">
                 </colgroup>

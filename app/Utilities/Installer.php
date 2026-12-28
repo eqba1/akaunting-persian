@@ -223,6 +223,10 @@ class Installer
         $db = Config::get('database.connections.' . $con);
 
         $db['host'] = $host;
+        // These win over the plain host, so a server other than localhost was never reached.
+        $db['read']['host'] = [$host];
+        $db['write']['host'] = [$host];
+        $db['port'] = $port;
         $db['database'] = $database;
         $db['username'] = $username;
         $db['password'] = $password;
@@ -240,7 +244,7 @@ class Installer
             'name' => $name,
             'domain' => '',
             'email' => $email,
-            'currency' => 'USD',
+            'currency' => config('money.defaults.currency', 'USD'),
             'locale' => $locale,
             'enabled' => '1',
         ]));

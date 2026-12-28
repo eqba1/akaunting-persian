@@ -28,7 +28,7 @@ trait Charts
 
     public function addMoneyToDonutChart($color, $amount, $description = '')
     {
-        $label = money($amount)->formatForHumans();
+        $label = \App\Utilities\DisplayScale::format($amount);
 
         if (!empty($description)) {
             $label .= ' - ' . $description;
@@ -97,6 +97,15 @@ trait Charts
 
     public function getChartLabelFormatter($type = 'money', $position = null)
     {
+        if ($type === 'money') {
+            $divisor = \App\Utilities\DisplayScale::divisor();
+            if ($position === 'dashboard-cashflow' && \App\Utilities\DisplayScale::inToman(currency())) {
+                $divisor /= \App\Utilities\DisplayScale::tomanPerRial();
+            }
+            $locale = json_encode(app()->getLocale() === 'fa-IR' ? 'fa-IR' : 'en-GB');
+            return new Raw("function(value) { return new Intl.NumberFormat({$locale}, { maximumFractionDigits: 3 }).format(value / {$divisor}); }");
+        }
+
         $label = '';
         $decimal_mark = str_replace("'", "\\'", currency()->getDecimalMark());
         $thousands_separator = str_replace("'", "\\'", currency()->getThousandsSeparator());

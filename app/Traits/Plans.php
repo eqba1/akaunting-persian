@@ -68,12 +68,15 @@ trait Plans
             return $limit;
         }
 
+        // Plan limits only exist for the hosted service. A self-hosted install has
+        // no plan to enforce, and the endpoint is often unreachable anyway, so an
+        // unavailable response must not block creating records: fail open.
         if (! $data = $this->getPlanLimits()) {
             $limit = new \stdClass();
 
-            $limit->action_status = false;
-            $limit->view_status = false;
-            $limit->message = "Not able to create a new $type.";
+            $limit->action_status = true;
+            $limit->view_status = true;
+            $limit->message = "Success";
 
             return $limit;
         }

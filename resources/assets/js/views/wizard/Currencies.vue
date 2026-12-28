@@ -107,12 +107,12 @@
                                         <base-input :label="translations.currencies.default" class="sm:col-span-2" :error="onFailErrorGet('default_currency')">
                                             <div class="flex items-center mt-1">
                                                 <label class="relative w-10 ltr:rounded-tl-lg ltr:rounded-bl-lg rtl:rounded-tr-lg rtl:rounded-br-lg py-2 px-1 text-sm text-center transition-all cursor-pointer" @click="onChangeDefault(1)" v-bind:class="[model.default_currency == 1 ? ['bg-green-500','text-white'] : 'bg-black-100']">
-                                                    Yes
+                                                    {{ $text('بله', 'Yes') }}
                                                     <input type="radio" name="default_currency" id="default-1" class="absolute ltr:left-0 rtl:right-0 opacity-0">
                                                 </label>
 
                                                 <label class="relative w-10 ltr:rounded-tr-lg ltr:rounded-br-lg rtl:rounded-tl-lg rtl:rounded-bl-lg py-2 px-1 text-sm text-center transition-all cursor-pointer" @click="onChangeDefault(0)" v-bind:class="[model.default_currency == 0 ? ['bg-red-500','text-white'] : 'bg-black-100']">
-                                                    No
+                                                    {{ $text('خیر', 'No') }}
                                                     <input type="radio" name="default_currency" id="default-0" class="absolute ltr:left-0 rtl:right-0 opacity-0">
                                                 </label>
                                             </div>
@@ -184,12 +184,12 @@
                             <base-input :label="translations.currencies.default" class="sm:col-span-2" :error="onFailErrorGet('default_currency')">
                                 <div class="flex items-center mt-1">
                                     <label class="relative w-10 ltr:rounded-tl-lg ltr:rounded-bl-lg rtl:rounded-tr-lg rtl:rounded-br-lg py-2 px-1 text-sm text-center transition-all cursor-pointer" @click="onChangeDefault(1)" v-bind:class="[model.default_currency == 1 ? ['bg-green-500','text-white'] : 'bg-black-100']">
-                                        Yes
+                                        {{ $text('بله', 'Yes') }}
                                         <input type="radio" name="default_currency" id="default-1" class="absolute ltr:left-0 rtl:right-0 opacity-0">
                                     </label>
 
                                     <label class="relative w-10 ltr:rounded-tr-lg ltr:rounded-br-lg rtl:rounded-tl-lg rtl:rounded-bl-lg py-2 px-1 text-sm text-center transition-all cursor-pointer" @click="onChangeDefault(0)" v-bind:class="[model.default_currency == 0 ? ['bg-red-500','text-white'] : 'bg-black-100']">
-                                        No
+                                        {{ $text('خیر', 'No') }}
                                         <input type="radio" name="default_currency" id="default-0" class="absolute ltr:left-0 rtl:right-0 opacity-0">
                                     </label>
                                 </div>

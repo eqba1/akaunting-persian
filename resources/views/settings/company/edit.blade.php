@@ -16,7 +16,7 @@
                     </x-slot>
 
                     <x-slot name="body">
-                        <div class="sm:col-span-3 grid gap-x-8 gap-y-6 grid-rows-4">
+                        <div class="sm:col-span-3 grid gap-x-8 gap-y-6 grid-rows-5">
                             <x-form.group.text name="name" label="{{ trans('settings.company.name') }}" value="{{ setting('company.name') }}" />
 
                             <x-form.group.text name="email" label="{{ trans('settings.company.email') }}" value="{{ setting('company.email') }}" />
@@ -24,6 +24,8 @@
                             <x-form.group.text name="phone" label="{{ trans('settings.company.phone') }}" value="{{ setting('company.phone') }}" not-required />
 
                             <x-form.group.text name="tax_number" label="{{ trans('general.tax_number') }}" value="{{ setting('company.tax_number') }}" not-required />
+
+                            <x-form.group.select name="business_type" label="{{ trans('postal_labels.business_type') }}" :options="\App\Utilities\PostalLabels::businessTypes()" :selected="setting('company.business_type', 'general')" :clearable="'false'" not-required />
                         </div>
 
                         <div class="sm:col-span-3">

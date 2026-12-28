@@ -51,7 +51,7 @@ class Bills extends Import
         $row['contact_country'] = !empty($country) ? $country : null;
         $row['title'] = $row['title'] ?? Model::BILL_TYPE;
         $row['template'] = $row['template'] ?? setting($this->getDocumentSettingKey(Model::BILL_TYPE, 'template'), 'default');
-        $row['color'] = $row['color'] ?? setting($this->getDocumentSettingKey(Model::BILL_TYPE, 'color'), '#55588b');
+        $row['color'] = $row['color'] ?? setting($this->getDocumentSettingKey(Model::BILL_TYPE, 'color'), '#047b54');
         $row['parent_id'] = $this->getParentId($row) ?? 0;
 
         return $row;

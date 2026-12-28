@@ -61,8 +61,20 @@ class Kernel extends HttpKernel
             'firewall.all',
         ],
 
+        'mcp' => [
+            'mcp.guard', // Logs every request, including the ones refused below
+            'auth.api.key', // Company-scoped API keys only
+            'auth.disabled',
+            'throttle:mcp',
+            'permission:read-api',
+            'company.identify',
+            'language',
+            'firewall.all',
+        ],
+
         'common' => [
             'web',
+            'auth.session.current',
             'company.identify',
             'bindings',
             'read.only',
@@ -79,6 +91,7 @@ class Kernel extends HttpKernel
             'web',
             'auth',
             'auth.disabled',
+            'auth.session.current',
             'company.identify',
             'bindings',
             'read.only',
@@ -93,6 +106,7 @@ class Kernel extends HttpKernel
             'web',
             'auth',
             'auth.disabled',
+            'auth.session.current',
             'company.identify',
             'bindings',
             'read.only',
@@ -103,17 +117,20 @@ class Kernel extends HttpKernel
             'web',
             'auth',
             'auth.disabled',
+            'auth.session.current',
             'company.identify',
             'bindings',
             'read.only',
             'menu.portal',
             'permission:read-client-portal',
+            'payments.reviewed',
         ],
 
         'preview' => [
             'web',
             'auth',
             'auth.disabled',
+            'auth.session.current',
             'company.identify',
             'bindings',
             'read.only',
@@ -133,6 +150,7 @@ class Kernel extends HttpKernel
             'header.x',
             'language',
             'firewall.all',
+            'payments.reviewed',
         ],
 
         'import' => [
@@ -170,18 +188,21 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
 
         // Akaunting
-        'api.key' => \App\Http\Middleware\RedirectIfNoApiKey::class,
         'auth.basic.once' => \App\Http\Middleware\AuthenticateOnceWithBasicAuth::class,
         'auth.oauth.once' => \App\Http\Middleware\AuthenticateOnceWithOAuth::class,
+        'auth.api.key' => \App\Http\Middleware\AuthenticateWithApiKey::class,
         'auth.dynamic.once' => \App\Http\Middleware\AuthenticateOnceWithDynamicApi::class, // Unified Bearer+Basic, per-request detection (active: api group)
         'auth.disabled' => \App\Http\Middleware\LogoutIfUserDisabled::class,
         'auth.redirect' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+        'auth.session.current' => \App\Http\Middleware\EnsureSessionIsCurrent::class,
         'company.identify' => \App\Http\Middleware\IdentifyCompany::class,
         'dropzone' => \App\Http\Middleware\Dropzone::class,
         'header.x' => \App\Http\Middleware\AddXHeader::class,
+        'mcp.guard' => \App\Http\Middleware\McpGuard::class,
         'header.www.authenticate' =>  \App\Http\Middleware\AddWWWAuthenticateHeader::class,
         'plan.limits' => \App\Http\Middleware\RedirectIfHitPlanLimits::class,
         'module.subscription' => \App\Http\Middleware\RedirectIfHitModuleSubscription::class,
+        'marketplace.enabled' => \App\Http\Middleware\EnsureAppsMarketplaceEnabled::class,
         'menu.admin' => \App\Http\Middleware\AdminMenu::class,
         'menu.portal' => \App\Http\Middleware\PortalMenu::class,
         'date.format' => \App\Http\Middleware\DateFormat::class,
@@ -189,6 +210,7 @@ class Kernel extends HttpKernel
         'install.redirect' => \App\Http\Middleware\RedirectIfNotInstalled::class,
         'money' => \App\Http\Middleware\Money::class,
         'read.only' => \App\Http\Middleware\CheckForReadOnlyMode::class,
+        'payments.reviewed' => \App\Http\Middleware\BlockUnreviewedPayments::class,
         'wizard.redirect' => \App\Http\Middleware\RedirectIfWizardNotCompleted::class,
 
         // Vendor

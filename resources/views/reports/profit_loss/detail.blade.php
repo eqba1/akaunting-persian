@@ -1,3 +1,4 @@
+<p data-testid="report-display-scale" class="text-sm my-3">{{ trans('display_scale.notice', ['scale' => \App\Utilities\DisplayScale::label()]) }}</p>
 @include($class->views['detail.content.header'])
 
 @foreach($class->tables as $table_key => $table_name)
@@ -14,18 +15,18 @@
                     @foreach($class->gross_profit as $profit)
                     <td class="{{ $class->column_value_width }} ltr:text-right rtl:text-left font-medium text-xs print-alignment {{ $profit < 0 ? 'text-red-500' : 'text-black-400' }}">
                         @if ($profit < 0)
-                            ({{ money(abs($profit)) }})
+                            ({{ \App\Utilities\DisplayScale::format(abs($profit)) }})
                         @else
-                            <x-money :amount="$profit" />
+                            {{ \App\Utilities\DisplayScale::format($profit) }}
                         @endif
                     </td>
                     @endforeach
                     @php $gp_total = array_sum($class->gross_profit); @endphp
                     <td class="{{ $class->column_name_width }} ltr:text-right rtl:text-left font-medium text-xs print-alignment {{ $gp_total < 0 ? 'text-red-500' : 'text-black-400' }}">
                         @if ($gp_total < 0)
-                            ({{ money(abs($gp_total)) }})
+                            ({{ \App\Utilities\DisplayScale::format(abs($gp_total)) }})
                         @else
-                            <x-money :amount="$gp_total" />
+                            {{ \App\Utilities\DisplayScale::format($gp_total) }}
                         @endif
                     </td>
                 </tr>

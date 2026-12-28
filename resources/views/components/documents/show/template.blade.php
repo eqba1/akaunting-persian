@@ -1,4 +1,6 @@
-<div class="p-3 sm:p-7 shadow-2xl rounded-2xl">
+<div class="p-3 sm:p-7 shadow-2xl rounded-2xl document-preview" data-document-preview>
+    {{-- Laid out at A4 width; pages that load document-preview.css scale it down to fit. --}}
+    <div class="document-preview__page" data-document-preview-page>
     @switch($documentTemplate)
         @case('classic')
             <x-documents.template.classic
@@ -90,6 +92,52 @@
                 text-amount="{{ $textAmount }}"
             />
             @break
+        @case('shop')
+            <x-documents.template.shop
+                type="{{ $type }}"
+                :document="$document"
+                document-template="{{ $documentTemplate }}"
+                logo="{{ $logo }}"
+                background-color="{{ $backgroundColor }}"
+                hide-footer="{{ $hideFooter }}"
+                hide-company-logo="{{ $hideCompanyLogo }}"
+                hide-company-details="{{ $hideCompanyDetails }}"
+                hide-company-name="{{ $hideCompanyName }}"
+                hide-company-address="{{ $hideCompanyAddress }}"
+                hide-company-tax-number="{{ $hideCompanyTaxNumber }}"
+                hide-company-phone="{{ $hideCompanyPhone }}"
+                hide-company-email="{{ $hideCompanyEmail }}"
+                hide-contact-info="{{ $hideContactInfo }}"
+                hide-contact-name="{{ $hideContactName }}"
+                hide-contact-address="{{ $hideContactAddress }}"
+                hide-contact-tax-number="{{ $hideContactTaxNumber }}"
+                hide-contact-phone="{{ $hideContactPhone }}"
+                hide-contact-email="{{ $hideContactEmail }}"
+                hide-order-number="{{ $hideOrderNumber }}"
+                hide-document-number="{{ $hideDocumentNumber }}"
+                hide-issued-at="{{ $hideIssuedAt }}"
+                hide-due-at="{{ $hideDueAt }}"
+                text-contact-info="{{ $textContactInfo }}"
+                text-issued-at="{{ $textIssuedAt }}"
+                text-document-number="{{ $textDocumentNumber }}"
+                text-due-at="{{ $textDueAt }}"
+                text-order-number="{{ $textOrderNumber }}"
+                text-document-title="{{ $textDocumentTitle }}"
+                text-document-subheading="{{ $textDocumentSubheading }}"
+                hide-items="{{ $hideItems }}"
+                hide-name="{{ $hideName }}"
+                hide-description="{{ $hideDescription }}"
+                hide-quantity="{{ $hideQuantity }}"
+                hide-discount="{{ $hideDiscount }}"
+                hide-price="{{ $hidePrice }}"
+                hide-amount="{{ $hideAmount }}"
+                hide-note="{{ $hideNote }}"
+                text-items="{{ $textItems }}"
+                text-quantity="{{ $textQuantity }}"
+                text-price="{{ $textPrice }}"
+                text-amount="{{ $textAmount }}"
+            />
+            @break
         @case('default')
             <x-documents.template.ddefault
                 type="{{ $type }}"
@@ -139,4 +187,5 @@
         @default
             @include($documentTemplate)
     @endswitch
+    </div>
 </div>

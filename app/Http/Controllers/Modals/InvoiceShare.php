@@ -29,6 +29,16 @@ class InvoiceShare extends Controller
      */
     public function create(Document $invoice)
     {
+        if (\App\Utilities\InvoicePaymentOptions::sendBlocked($invoice)) {
+            return response()->json([
+                'success' => false,
+                'error' => true,
+                'message' => trans('invoice_payments.admin.send_blocked'),
+                'data' => null,
+                'redirect' => null,
+            ]);
+        }
+
         $page = config('type.document.' . $invoice->type . '.route.prefix');
         $alias = config('type.document.' . $invoice->type . '.alias');
 
